@@ -1,0 +1,235 @@
+/* General Settings */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px;
+    background:
+        linear-gradient(rgba(3, 15, 22, 0.65),
+                        rgba(3, 15, 22, 0.75)),
+        url("https://images.unsplash.com/photo-1518837695005-2083093ee35b")
+        center/cover no-repeat;
+}
+
+/* Main Container */
+.login-container {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 760px;
+    display: flex;
+    background: white;
+    border-radius: 28px;
+    overflow: hidden;
+    padding: 10px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+}
+
+/* Left Section */
+.welcome-section {
+    width: 50%;
+    background:
+        linear-gradient(rgba(0, 20, 25, 0.55),
+                        rgba(0, 15, 20, 0.8)),
+        url("https://images.unsplash.com/photo-1518837695005-2083093ee35b")
+        center/cover no-repeat;
+    border-radius: 20px;
+    color: white;
+    padding: 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.welcome-content {
+    margin-bottom: 20px;
+}
+
+.welcome-content h1 {
+    font-size: 43px;
+    line-height: 1.2;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.welcome-content p {
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 430px;
+    color: #e0e8e9;
+}
+
+.welcome-content .tagline {
+    margin-top: 25px;
+    font-weight: bold;
+    color: white;
+}
+
+/* Right Section */
+.form-section {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px;
+}
+
+.form-content {
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-content h2 {
+    font-size: 32px;
+    color: #101820;
+    margin-bottom: 12px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+/* Input Fields */
+form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 9px;
+}
+
+form input[type="email"],
+form input[type="password"] {
+    width: 100%;
+    height: 48px;
+    padding: 12px;
+    border: 1px solid #d5dadd;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    margin-bottom: 23px;
+    transition: 0.3s;
+}
+
+form input:focus {
+    border-color: #07565b;
+    box-shadow: 0 0 5px rgba(7,86,91,0.2);
+}
+
+/* Remember and Forgot Password */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 25px;
+    gap: 10px;
+}
+
+form .remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.remember input {
+    accent-color: #07565b;
+}
+
+.forgot {
+    color: #07565b;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Login Button */
+.login-btn {
+    width: 100%;
+    height: 48px;
+    background: #07565b;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #063f43;
+    transform: translateY(-2px);
+}
+
+/* Register Link */
+.register-text {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 14px;
+    color: #555;
+}
+
+.register-text a {
+    color: #07565b;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.register-text a:hover,
+.forgot:hover {
+    text-decoration: underline;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .welcome-section,
+    .form-section {
+        width: 100%;
+    }
+
+    .welcome-section {
+        min-height: 300px;
+        padding: 30px;
+    }
+
+    .welcome-content h1 {
+        font-size: 30px;
+    }
+
+    .form-section {
+        padding: 40px 25px;
+    }
+
+    .form-content h2 {
+        font-size: 27px;
+    }
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSwap | Student Login</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- Left Side -->
+        <div class="welcome-section">
+
+            <div class="logo">EduSwap.</div>
+
+            <div class="welcome-content">
+                <h1>YOUR NEXT<br>
+                    LEARNING JOURNEY<br>
+                    STARTS HERE!
+                </h1>
+
+                <p>
+                    Share your knowledge, learn new skills,
+                    and connect with students who inspire you.
+                    At EduSwap, every skill has value.
+                </p>
+
+                <p class="tagline">
+                    Learn Together. Grow Together.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+        <div class="form-section">
+
+            <div class="form-content">
+
+                <h2>WELCOME BACK!</h2>
+
+                <p class="subtitle">
+                    Welcome back! Please enter your details.
+                </p>
+
+                <form method="POST" action="#">
+
+                    <label>Email</label>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                    <label>Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <div class="form-options">
+                        <label class="remember">
+                            <input type="checkbox" name="remember">
+                            Remember me
+                        </label>
+
+                        <a href="#" class="forgot">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        Sign in
+                    </button>
+
+                </form>
+
+                <p class="register-text">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">
+                        Sign up
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
