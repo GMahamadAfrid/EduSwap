@@ -5,7 +5,9 @@ app = Flask(__name__)
 @app.route('/')
 def home():
     return render_template('login.html')
-
+@app.route('/profile')
+def profile():
+    return render_template('profile.html')
 @app.route('/register')
 def register():
     return render_template('register.html')
@@ -14,9 +16,7 @@ def register():
 def dashboard():
     return render_template('dashboard.html')
 
-@app.route('/profile')
-def profile():
-    return render_template('profile.html')
+
 
 @app.route('/matches')
 def matches():

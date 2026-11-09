@@ -233,3 +233,2151 @@ form .remember {
         font-size: 27px;
     }
 }
+/* =================================
+   EDUSWAP STUDENT PROFILE PAGE
+================================= */
+
+body.profile-page {
+    background: #f0f5fa !important;
+    background-image: none !important;
+    color: #243247;
+    min-height: 100vh;
+    padding: 40px 20px;
+    font-family: Arial, sans-serif;
+}
+
+.profile-page .profile-container {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.profile-page .profile-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-page .profile-header h1 {
+    color: #087f8c;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.profile-page .profile-header p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.profile-page .profile-form {
+    background: #ffffff;
+    padding: 35px 40px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.profile-page .profile-form h2 {
+    color: #17324d;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.profile-page .profile-description {
+    color: #64748b;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+
+.profile-page .profile-form h3 {
+    color: #087f8c;
+    font-size: 19px;
+    margin-top: 28px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-page .profile-form label {
+    display: block;
+    color: #243247;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 17px 0 8px;
+}
+
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #243247;
+    font-size: 15px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.profile-page .profile-form input:focus,
+.profile-page .profile-form select:focus,
+.profile-page .profile-form textarea:focus {
+    border-color: #087f8c;
+    box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.12);
+}
+
+.profile-page .profile-form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.profile-page .profile-form input::placeholder,
+.profile-page .profile-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+.profile-page .profile-button {
+    display: block;
+    width: 100%;
+    margin-top: 30px;
+    padding: 15px;
+    background: #087f8c;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.profile-page .profile-button:hover {
+    background: #066570;
+}
+
+@media (max-width: 600px) {
+    body.profile-page {
+        padding: 20px 12px;
+    }
+
+    .profile-page .profile-form {
+        padding: 25px 20px;
+    }
+
+    .profile-page .profile-header h1 {
+        font-size: 30px;
+    }
+}
+
+
+/* ==========================================
+   EDUSWAP — PREMIUM PROFILE EXPERIENCE
+   Clean • Elegant • No distracting animation
+========================================== */
+
+body.profile-page {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 20px;
+    box-sizing: border-box;
+    background: #edf2f8 !important;
+    background-image: none !important;
+    color: #172b4d;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* MAIN LAYOUT */
+
+.profile-page .profile-container {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    max-width: 1180px;
+    width: 100%;
+    min-height: 850px;
+    margin: auto;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 18px 60px rgba(20, 42, 75, 0.12);
+}
+
+/* LEFT BRANDING PANEL */
+
+.profile-page .profile-header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+    padding: 55px 42px;
+    margin: 0;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(150deg, #101f3d, #123e5b 65%, #087f83);
+}
+
+/* Static decorative artwork */
+
+.profile-page .profile-header::before {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: -110px;
+    top: -90px;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 30px rgba(255,255,255,0.035),
+        0 0 0 65px rgba(255,255,255,0.025);
+}
+
+.profile-page .profile-header::after {
+    content: "✦";
+    position: absolute;
+    right: 55px;
+    bottom: 90px;
+    font-size: 115px;
+    color: rgba(255,255,255,0.09);
+}
+
+.profile-page .profile-header h1 {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    font-size: 43px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 0 0 22px;
+}
+
+.profile-page .profile-header p {
+    position: relative;
+    z-index: 1;
+    max-width: 340px;
+    color: #d8e9f1;
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+/* RIGHT FORM AREA */
+
+.profile-page .profile-form {
+    padding: 48px 55px;
+    background: #ffffff;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.profile-page .profile-form h2 {
+    margin: 0 0 12px;
+    color: #142b4a;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.profile-page .profile-description {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+/* FORM SECTIONS */
+
+.profile-page .profile-form h3 {
+    margin: 30px 0 20px;
+    padding: 0 0 13px;
+    color: #087f83;
+    font-size: 17px;
+    font-weight: 750;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+/* LABELS */
+
+.profile-page .profile-form label {
+    display: block;
+    margin: 19px 0 8px;
+    color: #34445b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* INPUTS */
+
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #dce4ed;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #20344d;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+}
+
+.profile-page .profile-form input::placeholder,
+.profile-page .profile-form textarea::placeholder {
+    color: #9aa8b8;
+}
+
+.profile-page .profile-form input:focus,
+.profile-page .profile-form select:focus,
+.profile-page .profile-form textarea:focus {
+    border-color: #078b91;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(7,139,145,0.10);
+}
+
+.profile-page .profile-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* SAVE BUTTON */
+
+.profile-page .profile-button {
+    display: block;
+    width: 100%;
+    min-height: 53px;
+    margin-top: 32px;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: #087f83;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(8,127,131,0.18);
+    transition: background 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.profile-page .profile-button:hover {
+    background: #06666d;
+    box-shadow: 0 7px 18px rgba(8,127,131,0.25);
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+    .profile-page .profile-container {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+    }
+
+    .profile-page .profile-header {
+        min-height: 220px;
+        padding: 35px;
+    }
+
+    .profile-page .profile-form {
+        padding: 35px;
+    }
+}
+
+@media (max-width: 480px) {
+    body.profile-page {
+        padding: 12px;
+    }
+
+    .profile-page .profile-header {
+        padding: 28px 22px;
+    }
+
+    .profile-page .profile-header h1 {
+        font-size: 34px;
+    }
+
+    .profile-page .profile-form {
+        padding: 27px 20px;
+    }
+
+    .profile-page .profile-form h2 {
+        font-size: 26px;
+    }
+}
+/* =========================================
+   EDUSWAP EDUCATIONAL ANIMATION
+========================================= */
+
+.profile-page .profile-header {
+    position: relative;
+    justify-content: flex-start;
+    padding-top: 55px;
+    isolation: isolate;
+}
+
+.profile-page .brand-label {
+    position: relative;
+    z-index: 2;
+    color: #80e5dc;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+}
+
+.profile-page .profile-header h1 {
+    position: relative;
+    z-index: 2;
+    font-size: 46px;
+    margin-bottom: 14px;
+}
+
+.profile-page .profile-header h1 span {
+    color: #61e0d0;
+}
+
+.profile-page .profile-header .brand-description {
+    position: relative;
+    z-index: 2;
+    max-width: 340px;
+    margin: 0;
+    color: #d3e7f2;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* Main educational illustration */
+
+.profile-page .learning-visual {
+    position: relative;
+    width: 100%;
+    max-width: 370px;
+    height: 345px;
+    margin: 28px auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Glowing circles */
+
+.profile-page .orbit {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    border: 1px solid rgba(133, 236, 226, 0.27);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.profile-page .orbit-one {
+    width: 235px;
+    height: 235px;
+}
+
+.profile-page .orbit-two {
+    width: 305px;
+    height: 305px;
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.19);
+}
+
+/* Graduation cap centrepiece */
+
+.profile-page .cap-circle {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #ffffff, #c9f3ee);
+    box-shadow:
+        0 0 35px rgba(83, 232, 216, 0.30),
+        inset 0 0 20px rgba(255,255,255,0.8);
+    animation: capGlow 4s ease-in-out infinite;
+    z-index: 2;
+}
+
+.profile-page .cap-circle span {
+    font-size: 65px;
+}
+
+/* Floating educational icons */
+
+.profile-page .learning-icon {
+    position: absolute;
+    z-index: 3;
+    width: 57px;
+    height: 57px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: rgba(255,255,255,0.96);
+    font-size: 27px;
+    box-shadow: 0 9px 25px rgba(0,0,0,0.20);
+    animation: learningFloat 4s ease-in-out infinite;
+}
+
+.profile-page .icon-book {
+    top: 1%;
+    left: 9%;
+    animation-delay: 0s;
+}
+
+.profile-page .icon-bulb {
+    top: 6%;
+    right: 8%;
+    animation-delay: 0.7s;
+}
+
+.profile-page .icon-pencil {
+    bottom: 30%;
+    left: 5%;
+    animation-delay: 1.3s;
+}
+
+.profile-page .icon-brain {
+    bottom: 29%;
+    right: 5%;
+    animation-delay: 1.8s;
+}
+
+/* Learning message */
+
+.profile-page .learning-caption {
+    position: absolute;
+    bottom: 1%;
+    left: 50%;
+    width: 90%;
+    transform: translateX(-50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-page .learning-caption strong {
+    color: #ffffff;
+    font-size: 17px;
+}
+
+.profile-page .learning-caption span {
+    color: #c6e4e9;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Footer */
+
+.profile-page .brand-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    padding-top: 22px;
+    color: #d8eeef;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.profile-page .brand-footer span {
+    color: #62e4d1;
+    padding: 0 7px;
+}
+
+/* Animation effects */
+
+@keyframes learningFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-13px) rotate(5deg);
+    }
+}
+
+@keyframes capGlow {
+    0%, 100% {
+        box-shadow: 0 0 25px rgba(83,232,216,0.20);
+    }
+    50% {
+        box-shadow: 0 0 48px rgba(83,232,216,0.48);
+    }
+}
+
+/* Smaller screens */
+
+@media (max-width: 850px) {
+    .profile-page .learning-visual {
+        height: 290px;
+        max-width: 340px;
+    }
+
+    .profile-page .brand-footer {
+        margin-top: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .learning-icon,
+    .profile-page .cap-circle {
+        animation: none !important;
+    }
+}
+/* =====================================
+   EDUSWAP BOOK STACK + GRADUATION CAP
+===================================== */
+
+.profile-page .learning-visual {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    height: 390px;
+    margin: 30px auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-page .education-scene {
+    position: relative;
+    width: 310px;
+    height: 285px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+/* Soft light behind the books */
+
+.profile-page .scene-glow {
+    position: absolute;
+    width: 260px;
+    height: 180px;
+    bottom: 5px;
+    border-radius: 50%;
+    background: rgba(70, 219, 208, 0.18);
+    filter: blur(35px);
+}
+
+/* BOOK STACK */
+
+.profile-page .book-stack {
+    position: absolute;
+    bottom: 30px;
+    width: 235px;
+    height: 155px;
+    z-index: 2;
+}
+
+.profile-page .book {
+    position: absolute;
+    width: 225px;
+    height: 35px;
+    left: 5px;
+    border-radius: 5px 10px 10px 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.92);
+    box-shadow: 0 7px 12px rgba(0,0,0,0.22);
+    border-bottom: 5px solid rgba(0,0,0,0.18);
+}
+
+.profile-page .book::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: rgba(255,255,255,0.45);
+}
+
+.profile-page .book-one {
+    bottom: 0;
+    background: linear-gradient(90deg, #d97743, #f0a05d);
+    transform: rotate(-3deg);
+}
+
+.profile-page .book-two {
+    bottom: 36px;
+    background: linear-gradient(90deg, #167e86, #30b9ad);
+    transform: rotate(2deg);
+}
+
+.profile-page .book-three {
+    bottom: 72px;
+    background: linear-gradient(90deg, #6655a9, #9383d4);
+    transform: rotate(-2deg);
+}
+
+.profile-page .book-four {
+    bottom: 108px;
+    background: linear-gradient(90deg, #d5a53e, #f3ca68);
+    transform: rotate(2deg);
+}
+
+/* GRADUATION CAP ON TOP */
+
+.profile-page .graduation-cap {
+    position: absolute;
+    z-index: 5;
+    width: 150px;
+    height: 90px;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: capHover 4s ease-in-out infinite;
+}
+
+.profile-page .cap-top {
+    position: absolute;
+    width: 135px;
+    height: 48px;
+    top: 8px;
+    left: 7px;
+    background: linear-gradient(145deg, #263b66, #101d3a);
+    transform: rotate(-8deg) skewY(-10deg);
+    border-radius: 5px;
+    box-shadow: 0 9px 16px rgba(0,0,0,0.28);
+}
+
+.profile-page .cap-base {
+    position: absolute;
+    width: 85px;
+    height: 30px;
+    top: 42px;
+    left: 34px;
+    background: linear-gradient(145deg, #263b66, #0c1934);
+    border-radius: 5px 5px 25px 25px;
+    transform: perspective(100px) rotateX(-12deg);
+}
+
+.profile-page .cap-tassel {
+    position: absolute;
+    top: 25px;
+    right: 7px;
+    width: 3px;
+    height: 48px;
+    background: #f5cf68;
+    transform: rotate(-12deg);
+    transform-origin: top;
+}
+
+.profile-page .cap-tassel::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: -4px;
+    width: 10px;
+    height: 13px;
+    background: #f5cf68;
+    border-radius: 3px;
+}
+
+/* GENTLE MOVEMENT */
+
+@keyframes capHover {
+    0%, 100% {
+        margin-top: 0;
+    }
+    50% {
+        margin-top: -9px;
+    }
+}
+
+/* Caption */
+
+.profile-page .learning-caption {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100%;
+    transform: translateX(-50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-page .learning-caption strong {
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.profile-page .learning-caption span {
+    color: #d5e8ed;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .graduation-cap {
+        animation: none;
+    }
+}
+/* ==========================================
+   EDUSWAP REAL 3D BOOKS & GRADUATION CAP
+========================================== */
+
+.profile-page .learning-visual {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    max-width: 390px;
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    perspective-origin: 50% 45%;
+}
+
+.profile-page .education-scene {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    transform-style: preserve-3d;
+    transform: rotateX(-8deg);
+}
+
+/* Light beneath the books */
+
+.profile-page .scene-glow {
+    position: absolute;
+    width: 270px;
+    height: 65px;
+    left: 25px;
+    bottom: 0;
+    background: rgba(47, 225, 210, 0.32);
+    border-radius: 50%;
+    filter: blur(30px);
+    transform: rotateX(65deg) translateZ(-20px);
+}
+
+/* 3D book stack */
+
+.profile-page .book-stack {
+    position: absolute;
+    width: 245px;
+    height: 190px;
+    left: 38px;
+    bottom: 28px;
+    transform-style: preserve-3d;
+    transform: rotateX(12deg) rotateY(-17deg);
+    animation: bookTurn 9s ease-in-out infinite;
+}
+
+.profile-page .book {
+    position: absolute;
+    left: 5px;
+    width: 230px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 12px rgba(0,0,0,.25);
+    border-bottom: 5px solid rgba(0,0,0,.25);
+}
+
+/* Visible page edges */
+
+.profile-page .book::before {
+    content: "";
+    position: absolute;
+    right: -17px;
+    top: 4px;
+    width: 17px;
+    height: 30px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #fff8e9 0px,
+        #fff8e9 3px,
+        #e6ddcc 4px
+    );
+    transform: skewY(-35deg);
+    transform-origin: left;
+}
+
+.profile-page .book::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -9px;
+    height: 9px;
+    background: rgba(255,255,255,.85);
+    transform: rotateX(-65deg);
+    transform-origin: top;
+}
+
+/* Individual book colours and positions */
+
+.profile-page .book-one {
+    bottom: 0;
+    z-index: 1;
+    background: linear-gradient(145deg, #ed9250, #a94427);
+    transform: rotateY(-5deg);
+}
+
+.profile-page .book-two {
+    bottom: 42px;
+    z-index: 2;
+    background: linear-gradient(145deg, #40c6b5, #08727c);
+    transform: rotateY(4deg);
+}
+
+.profile-page .book-three {
+    bottom: 84px;
+    z-index: 3;
+    background: linear-gradient(145deg, #a18ce7, #51418c);
+    transform: rotateY(-4deg);
+}
+
+.profile-page .book-four {
+    bottom: 126px;
+    z-index: 4;
+    background: linear-gradient(145deg, #f2d078, #b48628);
+    transform: rotateY(3deg);
+}
+
+/* 3D graduation cap */
+
+.profile-page .graduation-cap {
+    position: absolute;
+    width: 170px;
+    height: 110px;
+    top: -2px;
+    left: 50%;
+    z-index: 10;
+    transform: translateX(-50%);
+    transform-style: preserve-3d;
+    animation: cap3D 4s ease-in-out infinite;
+}
+
+.profile-page .cap-top {
+    position: absolute;
+    width: 145px;
+    height: 55px;
+    left: 12px;
+    top: 10px;
+    background: linear-gradient(
+        145deg,
+        #526a9b,
+        #1a2b50 55%,
+        #0a1530
+    );
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 5px;
+    transform: rotateX(55deg) rotateZ(-8deg);
+    box-shadow: 7px 13px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-base {
+    position: absolute;
+    width: 82px;
+    height: 38px;
+    left: 45px;
+    top: 43px;
+    background: linear-gradient(
+        90deg,
+        #111d3a,
+        #344c79,
+        #101b36
+    );
+    border-radius: 5px 5px 24px 24px;
+    transform: translateZ(8px);
+    box-shadow: 0 9px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-tassel {
+    position: absolute;
+    top: 28px;
+    right: 15px;
+    width: 3px;
+    height: 48px;
+    background: linear-gradient(#ffe69a, #c18a25);
+    transform: rotate(-17deg);
+    transform-origin: top;
+    border-radius: 5px;
+}
+
+.profile-page .cap-tassel::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: -4px;
+    width: 11px;
+    height: 14px;
+    background: #e6b94e;
+    border-radius: 3px;
+}
+
+/* 3D movement */
+
+@keyframes cap3D {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) rotateY(-5deg);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-12px) rotateY(8deg);
+    }
+}
+
+@keyframes bookTurn {
+    0%, 100% {
+        transform: rotateX(12deg) rotateY(-17deg);
+    }
+    50% {
+        transform: rotateX(9deg) rotateY(12deg);
+    }
+}
+
+/* Caption */
+
+.profile-page .learning-caption {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 100%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .graduation-cap,
+    .profile-page .book-stack {
+        animation: none !important;
+    }
+}/* ==========================================
+   EDUSWAP REAL 3D BOOKS & GRADUATION CAP
+========================================== */
+
+.profile-page .learning-visual {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    max-width: 390px;
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    perspective-origin: 50% 45%;
+}
+
+.profile-page .education-scene {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    transform-style: preserve-3d;
+    transform: rotateX(-8deg);
+}
+
+/* Light beneath the books */
+
+.profile-page .scene-glow {
+    position: absolute;
+    width: 270px;
+    height: 65px;
+    left: 25px;
+    bottom: 0;
+    background: rgba(47, 225, 210, 0.32);
+    border-radius: 50%;
+    filter: blur(30px);
+    transform: rotateX(65deg) translateZ(-20px);
+}
+
+/* 3D book stack */
+
+.profile-page .book-stack {
+    position: absolute;
+    width: 245px;
+    height: 190px;
+    left: 38px;
+    bottom: 28px;
+    transform-style: preserve-3d;
+    transform: rotateX(12deg) rotateY(-17deg);
+    animation: bookTurn 9s ease-in-out infinite;
+}
+
+.profile-page .book {
+    position: absolute;
+    left: 5px;
+    width: 230px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 12px rgba(0,0,0,.25);
+    border-bottom: 5px solid rgba(0,0,0,.25);
+}
+
+/* Visible page edges */
+
+.profile-page .book::before {
+    content: "";
+    position: absolute;
+    right: -17px;
+    top: 4px;
+    width: 17px;
+    height: 30px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #fff8e9 0px,
+        #fff8e9 3px,
+        #e6ddcc 4px
+    );
+    transform: skewY(-35deg);
+    transform-origin: left;
+}
+
+.profile-page .book::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -9px;
+    height: 9px;
+    background: rgba(255,255,255,.85);
+    transform: rotateX(-65deg);
+    transform-origin: top;
+}
+
+/* Individual book colours and positions */
+
+.profile-page .book-one {
+    bottom: 0;
+    z-index: 1;
+    background: linear-gradient(145deg, #ed9250, #a94427);
+    transform: rotateY(-5deg);
+}
+
+.profile-page .book-two {
+    bottom: 42px;
+    z-index: 2;
+    background: linear-gradient(145deg, #40c6b5, #08727c);
+    transform: rotateY(4deg);
+}
+
+.profile-page .book-three {
+    bottom: 84px;
+    z-index: 3;
+    background: linear-gradient(145deg, #a18ce7, #51418c);
+    transform: rotateY(-4deg);
+}
+
+.profile-page .book-four {
+    bottom: 126px;
+    z-index: 4;
+    background: linear-gradient(145deg, #f2d078, #b48628);
+    transform: rotateY(3deg);
+}
+
+/* 3D graduation cap */
+
+.profile-page .graduation-cap {
+    position: absolute;
+    width: 170px;
+    height: 110px;
+    top: -2px;
+    left: 50%;
+    z-index: 10;
+    transform: translateX(-50%);
+    transform-style: preserve-3d;
+    animation: cap3D 4s ease-in-out infinite;
+}
+
+.profile-page .cap-top {
+    position: absolute;
+    width: 145px;
+    height: 55px;
+    left: 12px;
+    top: 10px;
+    background: linear-gradient(
+        145deg,
+        #526a9b,
+        #1a2b50 55%,
+        #0a1530
+    );
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 5px;
+    transform: rotateX(55deg) rotateZ(-8deg);
+    box-shadow: 7px 13px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-base {
+    position: absolute;
+    width: 82px;
+    height: 38px;
+    left: 45px;
+    top: 43px;
+    background: linear-gradient(
+        90deg,
+        #111d3a,
+        #344c79,
+        #101b36
+    );
+    border-radius: 5px 5px 24px 24px;
+    transform: translateZ(8px);
+    box-shadow: 0 9px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-tassel {
+    position: absolute;
+    top: 28px;
+    right: 15px;
+    width: 3px;
+    height: 48px;
+    background: linear-gradient(#ffe69a, #c18a25);
+    transform: rotate(-17deg);
+    transform-origin: top;
+    border-radius: 5px;
+}
+
+.profile-page .cap-tassel::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: -4px;
+    width: 11px;
+    height: 14px;
+    background: #e6b94e;
+    border-radius: 3px;
+}
+
+/* 3D movement */
+
+@keyframes cap3D {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) rotateY(-5deg);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-12px) rotateY(8deg);
+    }
+}
+
+@keyframes bookTurn {
+    0%, 100% {
+        transform: rotateX(12deg) rotateY(-17deg);
+    }
+    50% {
+        transform: rotateX(9deg) rotateY(12deg);
+    }
+}
+
+/* Caption */
+
+.profile-page .learning-caption {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 100%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .graduation-cap,
+    .profile-page .book-stack {
+        animation: none !important;
+    }
+}/* ==========================================
+   EDUSWAP REAL 3D BOOKS & GRADUATION CAP
+========================================== */
+
+.profile-page .learning-visual {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    max-width: 390px;
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    perspective-origin: 50% 45%;
+}
+
+.profile-page .education-scene {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    transform-style: preserve-3d;
+    transform: rotateX(-8deg);
+}
+
+/* Light beneath the books */
+
+.profile-page .scene-glow {
+    position: absolute;
+    width: 270px;
+    height: 65px;
+    left: 25px;
+    bottom: 0;
+    background: rgba(47, 225, 210, 0.32);
+    border-radius: 50%;
+    filter: blur(30px);
+    transform: rotateX(65deg) translateZ(-20px);
+}
+
+/* 3D book stack */
+
+.profile-page .book-stack {
+    position: absolute;
+    width: 245px;
+    height: 190px;
+    left: 38px;
+    bottom: 28px;
+    transform-style: preserve-3d;
+    transform: rotateX(12deg) rotateY(-17deg);
+    animation: bookTurn 9s ease-in-out infinite;
+}
+
+.profile-page .book {
+    position: absolute;
+    left: 5px;
+    width: 230px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 12px rgba(0,0,0,.25);
+    border-bottom: 5px solid rgba(0,0,0,.25);
+}
+
+/* Visible page edges */
+
+.profile-page .book::before {
+    content: "";
+    position: absolute;
+    right: -17px;
+    top: 4px;
+    width: 17px;
+    height: 30px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #fff8e9 0px,
+        #fff8e9 3px,
+        #e6ddcc 4px
+    );
+    transform: skewY(-35deg);
+    transform-origin: left;
+}
+
+.profile-page .book::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -9px;
+    height: 9px;
+    background: rgba(255,255,255,.85);
+    transform: rotateX(-65deg);
+    transform-origin: top;
+}
+
+/* Individual book colours and positions */
+
+.profile-page .book-one {
+    bottom: 0;
+    z-index: 1;
+    background: linear-gradient(145deg, #ed9250, #a94427);
+    transform: rotateY(-5deg);
+}
+
+.profile-page .book-two {
+    bottom: 42px;
+    z-index: 2;
+    background: linear-gradient(145deg, #40c6b5, #08727c);
+    transform: rotateY(4deg);
+}
+
+.profile-page .book-three {
+    bottom: 84px;
+    z-index: 3;
+    background: linear-gradient(145deg, #a18ce7, #51418c);
+    transform: rotateY(-4deg);
+}
+
+.profile-page .book-four {
+    bottom: 126px;
+    z-index: 4;
+    background: linear-gradient(145deg, #f2d078, #b48628);
+    transform: rotateY(3deg);
+}
+
+/* 3D graduation cap */
+
+.profile-page .graduation-cap {
+    position: absolute;
+    width: 170px;
+    height: 110px;
+    top: -2px;
+    left: 50%;
+    z-index: 10;
+    transform: translateX(-50%);
+    transform-style: preserve-3d;
+    animation: cap3D 4s ease-in-out infinite;
+}
+
+.profile-page .cap-top {
+    position: absolute;
+    width: 145px;
+    height: 55px;
+    left: 12px;
+    top: 10px;
+    background: linear-gradient(
+        145deg,
+        #526a9b,
+        #1a2b50 55%,
+        #0a1530
+    );
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 5px;
+    transform: rotateX(55deg) rotateZ(-8deg);
+    box-shadow: 7px 13px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-base {
+    position: absolute;
+    width: 82px;
+    height: 38px;
+    left: 45px;
+    top: 43px;
+    background: linear-gradient(
+        90deg,
+        #111d3a,
+        #344c79,
+        #101b36
+    );
+    border-radius: 5px 5px 24px 24px;
+    transform: translateZ(8px);
+    box-shadow: 0 9px 15px rgba(0,0,0,.3);
+}
+
+.profile-page .cap-tassel {
+    position: absolute;
+    top: 28px;
+    right: 15px;
+    width: 3px;
+    height: 48px;
+    background: linear-gradient(#ffe69a, #c18a25);
+    transform: rotate(-17deg);
+    transform-origin: top;
+    border-radius: 5px;
+}
+
+.profile-page .cap-tassel::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: -4px;
+    width: 11px;
+    height: 14px;
+    background: #e6b94e;
+    border-radius: 3px;
+}
+
+/* 3D movement */
+
+@keyframes cap3D {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) rotateY(-5deg);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-12px) rotateY(8deg);
+    }
+}
+
+@keyframes bookTurn {
+    0%, 100% {
+        transform: rotateX(12deg) rotateY(-17deg);
+    }
+    50% {
+        transform: rotateX(9deg) rotateY(12deg);
+    }
+}
+
+/* Caption */
+
+.profile-page .learning-caption {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 100%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .graduation-cap,
+    .profile-page .book-stack {
+        animation: none !important;
+    }
+}
+/* =====================================
+   EDUSWAP: 65% ART + 35% PROFILE
+===================================== */
+
+body.profile-page {
+    margin: 0 !important;
+    padding: 20px !important;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: linear-gradient(
+        120deg,
+        #102e70 0%,
+        #174f99 48%,
+        #9d294e 100%
+    ) !important;
+}
+
+/* One unified full-page layout */
+
+.profile-page .profile-container {
+    display: grid !important;
+    grid-template-columns: 65% 35% !important;
+    grid-template-rows: minmax(850px, auto);
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 1450px !important;
+    min-height: 850px;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 20px;
+    background: transparent !important;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+/* LARGE EDUCATIONAL ANIMATION AREA */
+
+.profile-page .profile-header {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 850px;
+    margin: 0 !important;
+    padding: 45px 35px !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    background: linear-gradient(
+        145deg,
+        #102b68,
+        #125a9e 55%,
+        #9c294e
+    ) !important;
+}
+
+/* Give the 3D books more space */
+
+.profile-page .learning-visual {
+    width: 100%;
+    max-width: 570px;
+    height: 480px;
+    margin: 45px auto 20px;
+    flex-shrink: 0;
+}
+
+.profile-page .education-scene {
+    transform: scale(1.25) rotateX(-8deg);
+}
+
+/* PROFILE FORM: 35% */
+
+.profile-page .profile-form {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100% !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 35px 24px !important;
+    box-sizing: border-box;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: linear-gradient(
+        160deg,
+        #263f78,
+        #71334f
+    ) !important;
+    color: #ffffff !important;
+}
+
+/* Form text */
+
+.profile-page .profile-form h2,
+.profile-page .profile-form h3,
+.profile-page .profile-form label {
+    color: #ffffff !important;
+}
+
+.profile-page .profile-description {
+    color: #e5eaf7 !important;
+}
+
+/* Readable form fields */
+
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: #ffffff !important;
+    color: #24344d !important;
+    border: 1px solid #d8dfed;
+    border-radius: 8px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 850px) {
+    .profile-page .profile-container {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto auto;
+    }
+
+    .profile-page .profile-header {
+        grid-column: 1;
+        grid-row: 1;
+        min-height: 550px;
+    }
+
+    .profile-page .profile-form {
+        grid-column: 1;
+        grid-row: 2;
+        padding: 30px 24px !important;
+    }
+
+    .profile-page .learning-visual {
+        height: 390px;
+    }
+}
+/* ==========================================
+   EDUSWAP - SAGE WALNUT AMBER BACKGROUND
+========================================== */
+
+body.profile-page {
+    background:
+        radial-gradient(
+            ellipse at 27% 40%,
+            rgba(230, 166, 66, 0.48) 0%,
+            transparent 36%
+        ),
+        radial-gradient(
+            ellipse at 85% 85%,
+            rgba(89, 64, 47, 0.85) 0%,
+            transparent 48%
+        ),
+        linear-gradient(
+            135deg,
+            #A4B49A 0%,
+            #87977A 38%,
+            #6B7055 65%,
+            #59402F 100%
+        ) !important;
+    background-attachment: fixed !important;
+}
+
+/* One continuous warm background */
+.profile-page .profile-container {
+    background: transparent !important;
+}
+
+/* Left panel - sage green and walnut */
+.profile-page .profile-header {
+    background:
+        radial-gradient(
+            circle at 50% 65%,
+            rgba(255, 190, 85, 0.38),
+            transparent 42%
+        ),
+        linear-gradient(
+            145deg,
+            #526B50 0%,
+            #87977A 48%,
+            #59402F 100%
+        ) !important;
+}
+
+/* Right panel - warm translucent cream */
+.profile-page .profile-form {
+    background: rgba(244, 240, 231, 0.94) !important;
+    backdrop-filter: blur(12px);
+    color: #59402F !important;
+}
+
+/* Amber glow beneath 3D books */
+.profile-page .scene-glow {
+    background: radial-gradient(
+        ellipse,
+        rgba(255, 190, 75, 0.75),
+        rgba(230, 166, 66, 0.20),
+        transparent 75%
+    ) !important;
+    filter: blur(38px);
+}
+
+/* Warm amber highlight on book edges */
+.profile-page .book {
+    box-shadow:
+        0 10px 20px rgba(50, 35, 23, 0.30),
+        0 0 12px rgba(230, 166, 66, 0.12);
+}
+
+/* Profile form button */
+.profile-page .profile-button {
+    background: linear-gradient(
+        110deg,
+        #657B60,
+        #87977A,
+        #B77A35
+    ) !important;
+    color: #FFFFFF !important;
+}
+/* =========================================
+   PROFILE FORM - READABILITY CORRECTION
+========================================= */
+
+/* Form panel */
+body.profile-page .profile-container .profile-form {
+    background: linear-gradient(
+        145deg,
+        #F1F0E5,
+        #DCE4D2
+    ) !important;
+
+    color: #493326 !important;
+    padding: 40px 28px !important;
+    border-radius: 0 !important;
+}
+
+/* Main heading: Create Your Profile */
+body.profile-page .profile-form h1,
+body.profile-page .profile-form h2 {
+    color: #493326 !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+/* Section headings */
+body.profile-page .profile-form h3 {
+    color: #657B60 !important;
+    font-size: 19px !important;
+    font-weight: 750 !important;
+    opacity: 1 !important;
+    margin-top: 25px !important;
+}
+
+/* All form labels */
+body.profile-page .profile-form label {
+    display: block !important;
+    color: #493326 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    margin: 12px 0 7px !important;
+}
+
+/* Description and supporting text */
+body.profile-page .profile-form p {
+    color: #66513E !important;
+    opacity: 1 !important;
+}
+
+/* Input, dropdown and text area */
+body.profile-page .profile-form input,
+body.profile-page .profile-form select,
+body.profile-page .profile-form textarea {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 45px !important;
+    padding: 12px 14px !important;
+
+    background: #FFFCF4 !important;
+    color: #493326 !important;
+
+    border: 1px solid #A9B398 !important;
+    border-radius: 9px !important;
+
+    font-size: 14px !important;
+    opacity: 1 !important;
+}
+
+/* Placeholder text */
+body.profile-page .profile-form input::placeholder,
+body.profile-page .profile-form textarea::placeholder {
+    color: #827663 !important;
+    opacity: 1 !important;
+}
+
+/* Focus effect */
+body.profile-page .profile-form input:focus,
+body.profile-page .profile-form select:focus,
+body.profile-page .profile-form textarea:focus {
+    border: 2px solid #D39A3C !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(230,166,66,0.18) !important;
+}
+
+/* Save button */
+body.profile-page .profile-form button,
+body.profile-page .profile-form .profile-button {
+    background: linear-gradient(
+        110deg,
+        #59402F,
+        #806044
+    ) !important;
+
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border: 1px solid #E6A642 !important;
+    border-radius: 10px !important;
+    padding: 14px 20px !important;
+    cursor: pointer;
+}
+
+/* Button hover */
+body.profile-page .profile-form button:hover,
+body.profile-page .profile-form .profile-button:hover {
+    background: #657B60 !important;
+}
+/* =========================================
+   EDUSWAP - ANIMATED PROFILE FORM FIELDS
+   Sage Green | Walnut Brown | Amber Glow
+========================================= */
+
+/* Form heading entrance */
+.profile-page .profile-form h2 {
+    animation: profileHeadingIn 0.8s ease both;
+}
+
+@keyframes profileHeadingIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Labels */
+.profile-page .profile-form label {
+    color: #493326 !important;
+    font-weight: 700 !important;
+    animation: fieldFadeIn 0.7s ease both;
+    transition: color 0.3s ease;
+}
+
+@keyframes fieldFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* All profile input fields */
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    background: linear-gradient(
+        120deg,
+        #E5EBDD,
+        #F0E8D7
+    ) !important;
+
+    color: #493326 !important;
+    border: 1.5px solid #87977A !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+        inset 0 2px 5px rgba(89,64,47,0.06),
+        0 4px 12px rgba(89,64,47,0.06);
+
+    transition:
+        background 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s ease;
+
+    animation: inputSlideIn 0.8s ease both;
+}
+
+/* Staggered entrance for input fields */
+.profile-page .profile-form input:nth-of-type(1) {
+    animation-delay: 0.15s;
+}
+
+.profile-page .profile-form input:nth-of-type(2) {
+    animation-delay: 0.25s;
+}
+
+.profile-page .profile-form input:nth-of-type(3) {
+    animation-delay: 0.35s;
+}
+
+.profile-page .profile-form select {
+    animation-delay: 0.45s;
+}
+
+.profile-page .profile-form textarea {
+    animation-delay: 0.55s;
+}
+
+@keyframes inputSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Amber glow when a student selects a field */
+.profile-page .profile-form input:focus,
+.profile-page .profile-form select:focus,
+.profile-page .profile-form textarea:focus {
+    background: linear-gradient(
+        120deg,
+        #F5E8C9,
+        #E5EBDD
+    ) !important;
+
+    border-color: #D69A35 !important;
+
+    box-shadow:
+        0 0 0 3px rgba(230,166,66,0.20),
+        0 0 20px rgba(230,166,66,0.24) !important;
+
+    transform: translateY(-2px);
+    outline: none !important;
+}
+
+/* Hover effect */
+.profile-page .profile-form input:hover,
+.profile-page .profile-form select:hover,
+.profile-page .profile-form textarea:hover {
+    border-color: #B77A35 !important;
+}
+
+/* Readable placeholder text */
+.profile-page .profile-form input::placeholder,
+.profile-page .profile-form textarea::placeholder {
+    color: #756956 !important;
+    opacity: 1 !important;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .profile-page .profile-form *,
+    .profile-page .profile-form *::before,
+    .profile-page .profile-form *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* ==========================================
+   EDUSWAP - PREMIUM AMBER GLOW PROFILE THEME
+========================================== */
+
+/* Whole page atmosphere */
+body.profile-page {
+    background:
+        radial-gradient(ellipse at 20% 30%,
+            rgba(230,166,66,.35), transparent 40%),
+        linear-gradient(125deg,
+            #344C3B, #87977A, #59402F) !important;
+    background-size: 180% 180%;
+    animation: ambientBackground 12s ease-in-out infinite alternate;
+}
+
+@keyframes ambientBackground {
+    0% { background-position: 0% 40%; }
+    100% { background-position: 100% 60%; }
+}
+
+/* Left animation panel */
+.profile-page .profile-header {
+    background:
+        radial-gradient(circle at 50% 60%,
+            rgba(230,166,66,.35), transparent 45%),
+        linear-gradient(145deg,
+            #344C3B, #657B60, #59402F) !important;
+}
+
+/* Right form - no plain white background */
+.profile-page .profile-form {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 10%,
+            rgba(230,166,66,.30), transparent 40%),
+        radial-gradient(circle at 10% 90%,
+            rgba(135,151,122,.40), transparent 45%),
+        linear-gradient(145deg,
+            #526B50, #657B60, #59402F) !important;
+    color: #FFF5DF !important;
+    border: 1px solid rgba(230,166,66,.45) !important;
+    box-shadow: inset 0 0 35px rgba(230,166,66,.12);
+}
+
+/* Headings */
+.profile-page .profile-form h1,
+.profile-page .profile-form h2,
+.profile-page .profile-form h3 {
+    color: #FFF0CE !important;
+    text-shadow: 0 2px 12px rgba(230,166,66,.25);
+}
+
+/* Description and labels */
+.profile-page .profile-form p,
+.profile-page .profile-form label {
+    color: #FFF1D5 !important;
+    opacity: 1 !important;
+    font-weight: 650 !important;
+}
+
+/* Coloured animated fields */
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    background: linear-gradient(
+        115deg,
+        rgba(190,204,168,.42),
+        rgba(230,166,66,.20)
+    ) !important;
+
+    color: #FFF8E8 !important;
+    border: 1px solid rgba(230,190,112,.75) !important;
+    border-radius: 12px !important;
+
+    box-shadow:
+        inset 0 0 15px rgba(255,220,150,.08),
+        0 5px 15px rgba(35,25,15,.12);
+
+    transition: all .35s ease;
+}
+
+/* Placeholder text */
+.profile-page .profile-form input::placeholder,
+.profile-page .profile-form textarea::placeholder {
+    color: #F0E3C9 !important;
+    opacity: .9 !important;
+}
+
+/* Amber glow on focus */
+.profile-page .profile-form input:focus,
+.profile-page .profile-form select:focus,
+.profile-page .profile-form textarea:focus {
+    background: rgba(230,166,66,.27) !important;
+    border-color: #FFC65B !important;
+    box-shadow:
+        0 0 0 3px rgba(230,166,66,.20),
+        0 0 24px rgba(255,183,65,.40) !important;
+    transform: translateY(-2px);
+    outline: none !important;
+}
+
+/* Gentle movement on form entrance */
+.profile-page .profile-form h2 {
+    animation: formReveal .8s ease both;
+}
+
+.profile-page .profile-form input,
+.profile-page .profile-form select,
+.profile-page .profile-form textarea {
+    animation: fieldReveal .7s ease both;
+}
+
+@keyframes formReveal {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fieldReveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Save button */
+.profile-page .profile-form button,
+.profile-page .profile-form .profile-button {
+    background: linear-gradient(
+        110deg, #59402F, #A66B27, #E6A642
+    ) !important;
+    color: #FFFFFF !important;
+    border: 1px solid #FFD47A !important;
+    border-radius: 12px !important;
+    box-shadow: 0 0 20px rgba(230,166,66,.28);
+    transition: all .3s ease;
+}
+
+.profile-page .profile-form button:hover,
+.profile-page .profile-form .profile-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 28px rgba(255,190,75,.55);
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    body.profile-page,
+    .profile-page .profile-form * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

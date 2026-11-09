@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | EduSwap</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sage: #87977A;
+            --deep-sage: #35472F;
+            --walnut: #59402F;
+            --amber: #E6A642;
+            --cream: #FFF2D6;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, 'Times New Roman', serif;
+            background:
+                radial-gradient(ellipse at 25% 40%,
+                    rgba(230,166,66,.28), transparent 45%),
+                linear-gradient(125deg,
+                    #34452F, #71815A 48%, #59402F);
+            color: var(--cream);
+            overflow-x: hidden;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 58% 42%;
+            align-items: center;
+            padding: 25px;
+            gap: 22px;
+        }
+
+        /* LEFT EDUCATION DISPLAY */
+
+        .education-panel {
+            min-height: 90vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 30px 20px;
+            border-radius: 25px;
+            background:
+                radial-gradient(circle at 50% 55%,
+                    rgba(230,166,66,.22), transparent 48%);
+        }
+
+        .brand {
+            text-align: center;
+            z-index: 2;
+            margin-bottom: 10px;
+            animation: appear 1s ease both;
+        }
+
+        .brand h1 {
+            font-size: clamp(38px, 4vw, 65px);
+            color: #FFF1D0;
+            text-shadow: 0 4px 20px rgba(230,166,66,.4);
+        }
+
+        .brand h1 span {
+            color: var(--amber);
+        }
+
+        .brand p {
+            font-size: 19px;
+            letter-spacing: 3px;
+            margin-top: 8px;
+            color: #EEDCB2;
+        }
+
+        .book-scene {
+            width: min(100%, 590px);
+            height: 460px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .glow {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: rgba(230,166,66,.25);
+            filter: blur(65px);
+            animation: glowPulse 4s ease-in-out infinite alternate;
+        }
+
+        .orbit {
+            position: absolute;
+            width: 90%;
+            height: 110px;
+            border: 3px solid rgba(255,190,75,.9);
+            border-radius: 50%;
+            transform: rotate(-8deg);
+            box-shadow: 0 0 15px #E6A642,
+                        0 0 35px rgba(230,166,66,.45);
+            animation: orbitGlow 3s ease-in-out infinite alternate;
+        }
+
+        .orbit.two {
+            width: 82%;
+            height: 250px;
+            transform: rotate(30deg);
+            border-color: rgba(255,190,75,.5);
+            animation-duration: 5s;
+        }
+
+        .books {
+            position: relative;
+            width: 340px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            z-index: 2;
+            animation: booksFloat 4s ease-in-out infinite;
+        }
+
+        .book {
+            width: 310px;
+            height: 65px;
+            border-radius: 9px 24px 24px 9px;
+            margin-top: -4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: #FFF1D0;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0,0,0,.45);
+            border-left: 16px solid #F1D6A2;
+            box-shadow:
+                0 10px 15px rgba(0,0,0,.35),
+                inset 0 4px 5px rgba(255,255,255,.2),
+                inset 0 -5px 8px rgba(0,0,0,.2);
+            transform: rotate(-2deg);
+        }
+
+        .book:nth-child(2) {
+            width: 295px;
+            transform: rotate(2deg);
+        }
+
+        .book:nth-child(3) {
+            width: 315px;
+            transform: rotate(-1deg);
+        }
+
+        .book:nth-child(4) {
+            width: 325px;
+            transform: rotate(1deg);
+        }
+
+        .book-one {
+            background: linear-gradient(100deg,#70442C,#A66A39);
+        }
+
+        .book-two {
+            background: linear-gradient(100deg,#314D34,#657C49);
+        }
+
+        .book-three {
+            background: linear-gradient(100deg,#B46A13,#E5A32C);
+        }
+
+        .book-four {
+            background: linear-gradient(100deg,#573523,#865337);
+        }
+
+        .cap {
+            position: absolute;
+            top: -75px;
+            z-index: 4;
+            width: 180px;
+            height: 85px;
+            animation: capFloat 3s ease-in-out infinite;
+        }
+
+        .cap-top {
+            position: absolute;
+            width: 190px;
+            height: 65px;
+            background: linear-gradient(135deg,#27251F,#65513B);
+            clip-path: polygon(50% 0,100% 45%,50% 100%,0 45%);
+            filter: drop-shadow(0 8px 8px rgba(0,0,0,.5));
+        }
+
+        .cap-base {
+            position: absolute;
+            width: 115px;
+            height: 42px;
+            left: 38px;
+            top: 38px;
+            background: linear-gradient(#29251F,#090A08);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .tassel {
+            position: absolute;
+            top: 35px;
+            right: -3px;
+            width: 5px;
+            height: 65px;
+            background: var(--amber);
+            border-radius: 10px;
+            transform-origin: top;
+            animation: tasselSwing 2.5s ease-in-out infinite;
+        }
+
+        .motto {
+            text-align: center;
+            z-index: 3;
+            margin-top: 15px;
+        }
+
+        .motto h2 {
+            font-size: clamp(22px, 2.5vw, 34px);
+            color: #FFF1D0;
+            margin-bottom: 12px;
+        }
+
+        .motto p {
+            color: #EEDCB2;
+            font-size: 17px;
+        }
+
+        .spark {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            background: #FFD36C;
+            border-radius: 50%;
+            box-shadow: 0 0 15px 5px rgba(255,190,75,.5);
+            animation: sparkle 2s infinite alternate;
+        }
+
+        .spark.s1 {top: 25%; left: 12%;}
+        .spark.s2 {top: 48%; right: 10%; animation-delay: .5s;}
+        .spark.s3 {bottom: 22%; left: 20%; animation-delay: 1s;}
+
+        /* RIGHT PROFILE FORM */
+
+        .form-panel {
+            position: relative;
+            padding: 34px;
+            border-radius: 28px;
+            border: 1px solid rgba(255,213,125,.75);
+            background:
+                radial-gradient(circle at 90% 10%,
+                    rgba(230,166,66,.22), transparent 42%),
+                linear-gradient(145deg,
+                    rgba(62,78,48,.96),
+                    rgba(70,65,43,.97),
+                    rgba(89,64,47,.97));
+            box-shadow:
+                0 0 25px rgba(230,166,66,.28),
+                inset 0 0 30px rgba(255,210,110,.08);
+            animation: formAppear 1s ease both;
+        }
+
+        .form-heading {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .user-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#D99B36,#8B5929);
+            display: grid;
+            place-items: center;
+            font-size: 29px;
+            box-shadow: 0 0 20px rgba(230,166,66,.5);
+            flex-shrink: 0;
+        }
+
+        .form-heading h2 {
+            font-size: clamp(22px, 2.2vw, 34px);
+            color: #FFF0D0;
+        }
+
+        .form-heading p {
+            color: #E7D6B5;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .gold-line {
+            height: 2px;
+            background: linear-gradient(90deg,
+                transparent, #E6A642, #FFF0C0, #E6A642, transparent);
+            margin: 20px 0 24px;
+            box-shadow: 0 0 12px #E6A642;
+        }
+
+        .field {
+            margin-bottom: 17px;
+            animation: fieldAppear .7s ease both;
+        }
+
+        .field:nth-of-type(1) {animation-delay:.1s;}
+        .field:nth-of-type(2) {animation-delay:.2s;}
+        .field:nth-of-type(3) {animation-delay:.3s;}
+        .field:nth-of-type(4) {animation-delay:.4s;}
+        .field:nth-of-type(5) {animation-delay:.5s;}
+
+        .field label {
+            display: block;
+            color: #FFF0D0;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0 0 8px 10px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border: 1px solid rgba(255,214,135,.8);
+            border-radius: 30px;
+            padding: 14px 18px;
+            color: #FFF8E8;
+            background: linear-gradient(110deg,
+                rgba(177,185,126,.35),
+                rgba(230,166,66,.20));
+            box-shadow:
+                inset 0 0 12px rgba(255,255,255,.06),
+                0 0 10px rgba(230,166,66,.13);
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: .35s ease;
+        }
+
+        .field textarea {
+            min-height: 95px;
+            border-radius: 18px;
+            resize: vertical;
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #F0E3C9;
+            opacity: .9;
+        }
+
+        .field select option {
+            color: #493326;
+            background: #F4EBD8;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: #FFD36C;
+            box-shadow:
+                0 0 0 3px rgba(230,166,66,.2),
+                0 0 23px rgba(255,190,75,.42);
+            transform: translateY(-2px);
+            background: rgba(230,166,66,.25);
+        }
+
+        .save-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 12px;
+            border: 1px solid #FFD36C;
+            border-radius: 40px;
+            background: linear-gradient(100deg,
+                #714522,#C17A25,#F0B43F);
+            color: white;
+            font-family: inherit;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow:
+                0 0 20px rgba(230,166,66,.4),
+                0 7px 15px rgba(0,0,0,.3);
+            transition: .3s ease;
+        }
+
+        .save-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px rgba(255,190,75,.65);
+        }
+
+        @keyframes booksFloat {
+            0%,100% {transform: translateY(0) rotateX(2deg);}
+            50% {transform: translateY(-13px) rotateX(-2deg);}
+        }
+
+        @keyframes capFloat {
+            0%,100% {transform: translateY(0) rotate(-2deg);}
+            50% {transform: translateY(-12px) rotate(2deg);}
+        }
+
+        @keyframes tasselSwing {
+            0%,100% {transform: rotate(-8deg);}
+            50% {transform: rotate(12deg);}
+        }
+
+        @keyframes glowPulse {
+            from {opacity:.45; transform:scale(.9);}
+            to {opacity:1; transform:scale(1.12);}
+        }
+
+        @keyframes orbitGlow {
+            from {opacity:.45;}
+            to {opacity:1;}
+        }
+
+        @keyframes sparkle {
+            from {opacity:.2; transform:scale(.6);}
+            to {opacity:1; transform:scale(1.5);}
+        }
+
+        @keyframes appear {
+            from {opacity:0; transform:translateY(-20px);}
+            to {opacity:1; transform:translateY(0);}
+        }
+
+        @keyframes formAppear {
+            from {opacity:0; transform:translateX(25px);}
+            to {opacity:1; transform:translateX(0);}
+        }
+
+        @keyframes fieldAppear {
+            from {opacity:0; transform:translateY(12px);}
+            to {opacity:1; transform:translateY(0);}
+        }
+
+        @media(max-width: 950px) {
+            .page {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+
+            .education-panel {
+                min-height: 650px;
+            }
+
+            .form-panel {
+                width: 100%;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .form-panel {padding: 23px 17px;}
+            .book-scene {transform: scale(.82);}
+            .brand h1 {font-size: 38px;}
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <!-- LEFT SIDE: EDUCATION ANIMATION -->
+
+    <section class="education-panel">
+
+        <div class="spark s1"></div>
+        <div class="spark s2"></div>
+        <div class="spark s3"></div>
+
+        <header class="brand">
+            <h1>📖 Edu<span>Swap</span></h1>
+            <p>Learn &nbsp; • &nbsp; Teach &nbsp; • &nbsp; Exchange</p>
+        </header>
+
+        <div class="book-scene">
+
+            <div class="glow"></div>
+            <div class="orbit"></div>
+            <div class="orbit two"></div>
+
+            <div class="books">
+
+                <div class="cap">
+                    <div class="cap-top"></div>
+                    <div class="cap-base"></div>
+                    <div class="tassel"></div>
+                </div>
+
+                <div class="book book-one">SUCCESS</div>
+                <div class="book book-two">LEARNING</div>
+                <div class="book book-three">KNOWLEDGE</div>
+                <div class="book book-four">CREATIVITY</div>
+
+            </div>
+        </div>
+
+        <div class="motto">
+            <h2>Knowledge is the key to success.</h2>
+            <p>Learn something new. Share something valuable.</p>
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT SIDE: STUDENT PROFILE -->
+
+    <section class="form-panel">
+
+        <div class="form-heading">
+            <div class="user-icon">👤</div>
+            <div>
+                <h2>Create Your Profile</h2>
+                <p>Introduce yourself and discover your learning community.</p>
+            </div>
+        </div>
+
+        <div class="gold-line"></div>
+
+        <form method="POST" action="{{ url_for('profile') }}">
+
+            <div class="field">
+                <label for="full_name">Full Name</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    required>
+            </div>
+
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    required>
+            </div>
+
+            <div class="field">
+                <label for="department">Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    name="department"
+                    placeholder="e.g., Computer Science"
+                    required>
+            </div>
+
+            <div class="field">
+                <label for="year">Year of Study</label>
+                <select id="year" name="year" required>
+                    <option value="">Select your year</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                    <option value="Postgraduate">Postgraduate</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="about">About Me</label>
+                <textarea
+                    id="about"
+                    name="about"
+                    placeholder="Tell us about yourself..."></textarea>
+            </div>
+
+            <div class="field">
+                <label for="teach">Skills I Can Teach</label>
+                <input
+                    type="text"
+                    id="teach"
+                    name="teach"
+                    placeholder="e.g., Python, HTML, Graphic Design">
+            </div>
+
+            <div class="field">
+                <label for="learn">Skills I Want to Learn</label>
+                <input
+                    type="text"
+                    id="learn"
+                    name="learn"
+                    placeholder="e.g., Machine Learning, Java">
+            </div>
+
+            <button type="submit" class="save-button">
+                Save My Profile &nbsp; →
+            </button>
+
+        </form>
+
+    </section>
+</div>
+</body>
+</html>
