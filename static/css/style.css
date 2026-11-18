@@ -2381,3 +2381,455 @@ body.profile-page {
         transition: none !important;
     }
 }
+
+/* ==========================================
+   EDUSWAP LOGIN PAGE - PREMIUM LIBRARY THEME
+   Forest Green | Olive | Ivory | Brass Gold
+========================================== */
+
+body:has(.login-container) {
+    min-height: 100vh;
+    margin: 0;
+    padding: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        linear-gradient(rgba(15, 23, 13, 0.72),
+                        rgba(15, 23, 13, 0.82)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66")
+        center/cover fixed no-repeat;
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* MAIN LOGIN CONTAINER */
+
+.login-container {
+    width: 100%;
+    max-width: 1250px;
+    min-height: 760px;
+    display: flex;
+    overflow: hidden;
+    padding: 0;
+    border-radius: 28px;
+
+    background: #F5EBD8;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+}
+
+/* LEFT WELCOME PANEL */
+
+.welcome-section {
+    width: 52%;
+    position: relative;
+    overflow: hidden;
+    padding: 48px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    color: #F5EBD8;
+    border-radius: 0;
+
+    background:
+        linear-gradient(120deg,
+            rgba(16, 25, 13, 0.94),
+            rgba(39, 52, 27, 0.78)),
+        url("https://images.unsplash.com/photo-1507842217343-583bb7270b66")
+        center/cover no-repeat;
+}
+
+/* GOLD DECORATIVE GLOW */
+
+.welcome-section::before {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -100px;
+    bottom: 70px;
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(201, 154, 69, 0.32),
+        transparent 70%
+    );
+
+    pointer-events: none;
+}
+
+/* EDU SWAP LOGO */
+
+.logo {
+    position: relative;
+    z-index: 2;
+    color: #F5EBD8;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo::first-letter {
+    color: #E5B85E;
+}
+
+/* WELCOME CONTENT */
+
+.welcome-content {
+    position: relative;
+    z-index: 2;
+    margin: 35px 0;
+    max-width: 540px;
+}
+
+.welcome-content h1 {
+    color: #F5EBD8;
+    font-family: Georgia, serif;
+    font-size: clamp(34px, 4vw, 49px);
+    line-height: 1.18;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.welcome-content h1::first-line {
+    color: #F5EBD8;
+}
+
+.welcome-content p {
+    color: #E9DFC9;
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 440px;
+}
+
+.welcome-content .tagline {
+    color: #E5B85E;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 25px;
+}
+
+/* DECORATIVE BOOK AND CAP SYMBOL */
+
+.welcome-content::after {
+    content: "📚  🎓";
+    display: block;
+    font-size: 58px;
+    margin-top: 22px;
+    letter-spacing: 8px;
+    filter: drop-shadow(0 8px 12px rgba(201,154,69,0.25));
+}
+
+/* RIGHT LOGIN PANEL */
+
+.form-section {
+    width: 48%;
+    padding: 55px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(
+        145deg,
+        #FFF8EA,
+        #F1E4CC
+    );
+}
+
+.form-content {
+    width: 100%;
+    max-width: 430px;
+}
+
+/* LOGIN HEADING */
+
+.form-content h2 {
+    color: #26351F;
+    font-family: Georgia, serif;
+    font-size: 39px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #76684F;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 38px;
+}
+
+/* FORM LABELS */
+
+.form-content form label {
+    color: #35412A;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+/* EMAIL AND PASSWORD */
+
+.form-content form input[type="email"],
+.form-content form input[type="password"],
+.form-content form input[type="text"] {
+    width: 100%;
+    height: 53px;
+    padding: 13px 16px;
+
+    box-sizing: border-box;
+
+    background: #FFFCF5;
+    color: #283321;
+
+    border: 1px solid #D5C5A5;
+    border-radius: 12px;
+
+    font-size: 15px;
+    margin-bottom: 23px;
+
+    transition: 0.3s ease;
+}
+
+.form-content form input:focus {
+    outline: none;
+    border-color: #C99A45;
+    box-shadow: 0 0 0 4px rgba(201,154,69,0.15);
+}
+
+.form-content form input::placeholder {
+    color: #9A8C73;
+}
+
+/* REMEMBER AND FORGOT PASSWORD */
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 27px;
+}
+
+.form-content form .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #554A37;
+    font-size: 13px;
+}
+
+.remember input {
+    accent-color: #69764D;
+}
+
+.forgot {
+    color: #98702D;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.forgot:hover {
+    color: #39452B;
+}
+
+/* SIGN IN BUTTON */
+
+.login-btn {
+    width: 100%;
+    min-height: 54px;
+
+    background: linear-gradient(
+        110deg,
+        #B98535,
+        #E5B85E
+    );
+
+    color: #202817;
+    border: 1px solid #D5A64F;
+    border-radius: 13px;
+
+    font-size: 17px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    box-shadow: 0 7px 18px rgba(174, 126, 44, 0.2);
+}
+
+.login-btn:hover {
+    background: #39452B;
+    color: #FFF8EA;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(40, 55, 28, 0.2);
+}
+
+/* REGISTER LINK */
+
+.register-text {
+    text-align: center;
+    margin-top: 30px;
+    color: #76684F;
+    font-size: 14px;
+}
+
+.register-text a {
+    color: #98702D;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.register-text a:hover {
+    color: #39452B;
+    text-decoration: underline;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+
+    body:has(.login-container) {
+        padding: 15px;
+    }
+
+    .login-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .welcome-section,
+    .form-section {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .welcome-section {
+        min-height: 420px;
+        padding: 32px;
+    }
+
+    .form-section {
+        padding: 45px 30px;
+    }
+
+    .welcome-content h1 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .welcome-section {
+        min-height: 350px;
+        padding: 25px;
+    }
+
+    .form-section {
+        padding: 35px 22px;
+    }
+
+    .form-content h2 {
+        font-size: 31px;
+    }
+
+    .form-options {
+        flex-wrap: wrap;
+    }
+}
+
+/* ===== PASSWORD EYE ICON ===== */
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 23px;
+}
+
+.password-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 55px;
+}
+
+.password-wrapper input[type="password"] {
+    -webkit-text-security: disc;
+}
+
+/* Show stars instead of dots */
+.password-wrapper input[type="password"] {
+    -webkit-text-security: square;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    background: transparent;
+    color: #98702D;
+    border: none;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.toggle-password:hover {
+    background: transparent;
+    color: #303D27;
+    transform: translateY(-50%);
+    box-shadow: none;
+}
+/* ==========================================
+   EDUSWAP LOGIN - ONLINE LEARNING ILLUSTRATION
+   Forest Green | Olive | Ivory | Brass Gold
+========================================== */
+
+/* Remove the old book and graduation-cap emojis */
+body:has(.login-container) .welcome-content::after {
+    content: none;
+    display: none;
+}
+
+/* Online teaching illustration */
+body:has(.login-container) .welcome-content .study-partners {
+    display: block;
+    width: min(100%, 360px);
+    height: 185px;
+    object-fit: contain;
+    object-position: left center;
+    margin: 10px 0 0;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.22));
+}
+
+/* Tablet layout */
+@media (max-width: 850px) {
+    body:has(.login-container) .welcome-content .study-partners {
+        width: min(100%, 320px);
+        height: 155px;
+        margin-top: 8px;
+        object-position: center;
+    }
+}
+
+/* Mobile layout */
+@media (max-width: 480px) {
+    body:has(.login-container) .welcome-content .study-partners {
+        width: min(100%, 280px);
+        height: 135px;
+    }
+}
