@@ -1,0 +1,1441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSwap | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f3ed;
+            color: #34483c;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* HEADER */
+        .header {
+            background: #34483c;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #e5b65b;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #e5b65b;
+        }
+
+        /* MAIN */
+        .container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: white;
+            border-left: 6px solid #e5b65b;
+            border-radius: 12px;
+            padding: 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #777;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .welcome-tag {
+            background: #f4f3ed;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border: 1px solid #e8dfca;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.035);
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        /* BUTTONS */
+        .green-button {
+            display: inline-block;
+            background: #34483c;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .green-button:hover {
+            background: #4b6253;
+        }
+
+        .gold-button {
+            display: inline-block;
+            background: #e5b65b;
+            color: #34483c;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .gold-button:hover {
+            background: #f0c875;
+        }
+
+        /* PROFILE COMPLETION */
+        .profile-progress {
+            margin-top: 17px;
+            max-width: 450px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #eeeae0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #e5b65b;
+            border-radius: 20px;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 23px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8dfca;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-icon {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .stat-card h2 {
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card small {
+            color: #999;
+            font-size: 11px;
+        }
+
+        /* LAYOUT */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        /* AI ASSISTANT */
+        .ai-card {
+            background: #34483c;
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 23px;
+        }
+
+        .ai-card h2 {
+            color: #e5b65b;
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .ai-card p {
+            color: #f1f1ed;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .ai-card textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .ai-message {
+            display: none;
+            background: #f4f3ed;
+            color: #34483c;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .ai-note {
+            font-size: 11px !important;
+            color: #e5d8b9 !important;
+            margin-top: 12px;
+            margin-bottom: 0 !important;
+        }
+
+        /* SKILLS */
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        .skill-tag {
+            background: #f4f3ed;
+            border: 1px solid #e5b65b;
+            color: #34483c;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* COLOURFUL LEARNING PROGRESS TRACKER */
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .progress-stat {
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+        }
+
+        .progress-stat .stat-number {
+            font-size: 25px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .progress-stat p {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .progress-stat small {
+            font-size: 11px;
+        }
+
+        .stat-blue {
+            background: #e6f2ff;
+            color: #1769aa;
+            border-color: #b9dcff;
+        }
+
+        .stat-green {
+            background: #e5f7eb;
+            color: #21834b;
+            border-color: #b9e7c8;
+        }
+
+        .stat-orange {
+            background: #fff0df;
+            color: #b96b16;
+            border-color: #ffdbad;
+        }
+
+        .stat-purple {
+            background: #f0e8ff;
+            color: #7846b5;
+            border-color: #d9c5ff;
+        }
+
+        .graph-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .graph-box {
+            background: #fff;
+            border: 1px solid #eee6d8;
+            border-radius: 12px;
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .graph-box h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .graph-container {
+            position: relative;
+            width: 100%;
+            height: 260px;
+        }
+
+        .graph-full {
+            margin-top: 20px;
+        }
+
+        /* ACHIEVEMENTS */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .achievement {
+            background: #f8f6ef;
+            border: 1px solid #e8dfca;
+            border-radius: 10px;
+            padding: 15px 9px;
+            text-align: center;
+        }
+
+        .achievement-icon {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .achievement h3 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .achievement p {
+            color: #888;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .locked {
+            opacity: 0.48;
+        }
+
+        /* LEADERBOARD */
+        .leaderboard-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 17px;
+        }
+
+        .tab-button {
+            background: #f4f3ed;
+            color: #34483c;
+            border: 1px solid #e5dfd0;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .tab-button.active {
+            background: #34483c;
+            color: white;
+            border-color: #34483c;
+        }
+
+        .leader-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee9dc;
+        }
+
+        .leader-row:last-child {
+            border-bottom: none;
+        }
+
+        .rank {
+            width: 30px;
+            height: 30px;
+            background: #f4f3ed;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .leader-details {
+            flex: 1;
+        }
+
+        .leader-details h3 {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .leader-details p {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .leader-xp {
+            font-weight: bold;
+            color: #8b641c;
+            font-size: 13px;
+        }
+
+        /* SESSIONS AND ACTIVITIES */
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee9dc;
+            font-size: 13px;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-item p {
+            color: #777;
+            font-size: 12px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff1d2;
+            color: #956500;
+        }
+
+        .confirmed {
+            background: #e3eee5;
+            color: #356443;
+        }
+
+        .completed {
+            background: #eee9f7;
+            color: #68518c;
+        }
+
+        /* TEACHER RECOMMENDATIONS */
+        .teacher-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee9dc;
+        }
+
+        .teacher-item:last-child {
+            border-bottom: none;
+        }
+
+        .teacher-item h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .teacher-item p {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .rating {
+            color: #a8791d !important;
+            font-weight: bold;
+        }
+
+        /* COMMUNITY */
+        .community-box {
+            background: #f8f6ef;
+            border-left: 4px solid #e5b65b;
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+        }
+
+        .community-box h3 {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .community-box p {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .note {
+            color: #999;
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 13px;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #777;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 850px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .graph-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .header {
+                justify-content: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+
+            .achievement-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .teacher-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .activity-item {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="header">
+        <div class="logo">EduSwap</div>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('profile') }}">My Profile</a>
+            <a href="{{ url_for('matches') }}">My Matches</a>
+            <a href="{{ url_for('home') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- WELCOME -->
+        <section class="welcome">
+            <div>
+                <h1>Welcome to EduSwap! 👋</h1>
+                <p>
+                    Learn new skills, share your knowledge and grow
+                    together with the EduSwap community.
+                </p>
+
+                <div class="profile-progress">
+                    <div class="progress-label">
+                        <strong>Profile completion</strong>
+                        <strong>80%</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:80%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <span class="welcome-tag">Learn Together. Grow Together.</span>
+        </section>
+
+        <!-- QUICK STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">🪙</div>
+                <p>Available Credits</p>
+                <h2>5.0</h2>
+                <small>Sample balance</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <p>Experience Points</p>
+                <h2>450 XP</h2>
+                <small>Sample XP balance</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <p>Learning Streak</p>
+                <h2>3 Days</h2>
+                <small>Sample streak</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <p>Completed Sessions</p>
+                <h2>5</h2>
+                <small>Sample session count</small>
+            </div>
+
+        </section>
+
+        <!-- AI LEARNING COMPANION -->
+        <section class="ai-card">
+            <h2>✨ EduSwap AI – Smart Learning Companion</h2>
+
+            <p>
+                Tell us what you want to learn. Our planned AI assistant
+                will help you discover suitable teachers and learning
+                opportunities based on your interests and preferences.
+            </p>
+
+            <textarea
+                id="ai-question"
+                placeholder="Example: I want to learn Python from beginner level..."
+            ></textarea>
+
+            <button class="gold-button" type="button" onclick="showAiMessage()">
+                Ask EduSwap AI
+            </button>
+
+            <div class="ai-message" id="ai-message"></div>
+
+            <p class="ai-note">
+                This is a frontend preview. AI recommendations will be
+                connected after database and AI integration.
+            </p>
+        </section>
+
+        <!-- COLOURFUL LEARNING PROGRESS TRACKER -->
+        <section class="card">
+
+            <h2 class="section-title">📊 My Learning Progress</h2>
+
+            <p class="section-description">
+                Track your learning achievements, completed sessions
+                and progress across different skills.
+            </p>
+
+            <!-- FOUR PROGRESS STATISTICS -->
+            <div class="progress-overview">
+
+                <div class="progress-stat stat-blue">
+                    <div>🎯 Skills Learned</div>
+                    <div class="stat-number">04</div>
+                    <p>Skills completed</p>
+                    <small>Sample statistics</small>
+                </div>
+
+                <div class="progress-stat stat-green">
+                    <div>📚 Sessions Completed</div>
+                    <div class="stat-number">05</div>
+                    <p>Learning sessions</p>
+                    <small>Sample statistics</small>
+                </div>
+
+                <div class="progress-stat stat-orange">
+                    <div>⏱️ Teaching Hours</div>
+                    <div class="stat-number">8.5h</div>
+                    <p>Knowledge shared</p>
+                    <small>Sample statistics</small>
+                </div>
+
+                <div class="progress-stat stat-purple">
+                    <div>🏆 Goals Achieved</div>
+                    <div class="stat-number">03</div>
+                    <p>Learning goals</p>
+                    <small>Sample statistics</small>
+                </div>
+
+            </div>
+
+            <!-- SKILL AND GOAL GRAPHS -->
+            <div class="graph-grid">
+
+                <div class="graph-box">
+                    <h3>🌈 Skill Completion</h3>
+                    <div class="graph-container">
+                        <canvas id="skillChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="graph-box">
+                    <h3>🎯 Overall Learning Goals</h3>
+                    <div class="graph-container">
+                        <canvas id="goalChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- WEEKLY ACTIVITY GRAPH -->
+            <div class="graph-box graph-full">
+                <h3>📈 Weekly Learning Activity</h3>
+                <div class="graph-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <p class="note">
+                These are illustrative sample values. Actual learning progress
+                will be calculated using completed sessions and database records.
+            </p>
+
+        </section>
+
+        <!-- MY SKILLS -->
+        <div class="two-column">
+
+            <section class="card">
+                <h2 class="section-title">💡 My Skills</h2>
+
+                <strong style="font-size:13px;">Skills I Can Teach</strong>
+
+                <div class="skill-list">
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">HTML</span>
+                    <span class="skill-tag">CSS</span>
+                    <span class="skill-tag">Communication</span>
+                </div>
+
+                <br>
+
+                <strong style="font-size:13px;">Skills I Want to Learn</strong>
+
+                <div class="skill-list">
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">Machine Learning</span>
+                    <span class="skill-tag">UI/UX</span>
+                </div>
+
+                <p class="note">
+                    Sample skills. Actual skills will come from your profile.
+                </p>
+            </section>
+
+        </div>
+
+        <!-- ACHIEVEMENTS -->
+        <section class="card">
+            <h2 class="section-title">🏆 Achievements & Badges</h2>
+            <p class="section-description">
+                Celebrate your learning and teaching milestones.
+            </p>
+
+            <div class="achievement-grid">
+
+                <div class="achievement">
+                    <div class="achievement-icon">🌱</div>
+                    <h3>First Steps</h3>
+                    <p>Complete your profile</p>
+                </div>
+
+                <div class="achievement">
+                    <div class="achievement-icon">🎓</div>
+                    <h3>Knowledge Sharer</h3>
+                    <p>Complete your first teaching session</p>
+                </div>
+
+                <div class="achievement">
+                    <div class="achievement-icon">📚</div>
+                    <h3>Quick Learner</h3>
+                    <p>Complete 5 learning sessions</p>
+                </div>
+
+                <div class="achievement locked">
+                    <div class="achievement-icon">⭐</div>
+                    <h3>Top Mentor</h3>
+                    <p>Receive 5 positive reviews</p>
+                </div>
+
+                <div class="achievement locked">
+                    <div class="achievement-icon">🔥</div>
+                    <h3>Learning Streak</h3>
+                    <p>Stay active for 7 consecutive days</p>
+                </div>
+
+                <div class="achievement locked">
+                    <div class="achievement-icon">🏆</div>
+                    <h3>EduSwap Champion</h3>
+                    <p>Complete 20 exchange sessions</p>
+                </div>
+
+            </div>
+
+            <p class="note">
+                Badge unlocking and XP rewards will be activated
+                through backend logic later.
+            </p>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section class="card">
+            <h2 class="section-title">🥇 EduSwap Leaderboard</h2>
+            <p class="section-description">
+                Discover and celebrate the most active members.
+                Rankings are based on XP points, not credits.
+            </p>
+
+            <div class="leaderboard-tabs">
+                <button class="tab-button active"
+                        onclick="showLeaderboard('all', this)">
+                    All Members
+                </button>
+
+                <button class="tab-button"
+                        onclick="showLeaderboard('students', this)">
+                    Students
+                </button>
+
+                <button class="tab-button"
+                        onclick="showLeaderboard('professionals', this)">
+                    Professionals
+                </button>
+            </div>
+
+            <div id="leaderboard-content">
+
+                <div class="leader-row">
+                    <div class="rank">1</div>
+                    <div class="leader-details">
+                        <h3>Sarah Wilson 🏅</h3>
+                        <p>Professional · Expert Level</p>
+                    </div>
+                    <div class="leader-xp">2,780 XP</div>
+                </div>
+
+                <div class="leader-row">
+                    <div class="rank">2</div>
+                    <div class="leader-details">
+                        <h3>Aarav Kumar</h3>
+                        <p>Student · Skilled Level</p>
+                    </div>
+                    <div class="leader-xp">2,450 XP</div>
+                </div>
+
+                <div class="leader-row">
+                    <div class="rank">3</div>
+                    <div class="leader-details">
+                        <h3>David Thomas</h3>
+                        <p>Professional · Skilled Level</p>
+                    </div>
+                    <div class="leader-xp">2,340 XP</div>
+                </div>
+
+            </div>
+
+            <p class="note">
+                Sample leaderboard. Real rankings will be calculated
+                from verified XP records in the database.
+            </p>
+        </section>
+
+        <!-- UPCOMING SESSIONS AND REQUESTS -->
+        <div class="two-column">
+
+            <section class="card">
+                <h2 class="section-title">📅 Upcoming Sessions</h2>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Python Basics</strong>
+                        <p>With Alex Morgan · 60 minutes</p>
+                        <p>Sample schedule: Saturday, 10:00 AM</p>
+                    </div>
+                    <span class="status confirmed">Confirmed</span>
+                </div>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Web Development</strong>
+                        <p>With Sarah Wilson · 90 minutes</p>
+                        <p>Sample schedule: Sunday, 3:00 PM</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+                <p class="note">
+                    Sample sessions. Actual schedules will come from the database.
+                </p>
+            </section>
+
+            <section class="card">
+                <h2 class="section-title">📩 Exchange Requests</h2>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Python Learning Request</strong>
+                        <p>From: Alex Morgan</p>
+                    </div>
+                    <span class="status pending">Pending</span>
+                </div>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Web Design Exchange</strong>
+                        <p>From: Sarah Wilson</p>
+                    </div>
+                    <span class="status confirmed">Accepted</span>
+                </div>
+
+                <p class="note">Sample exchange requests.</p>
+            </section>
+
+        </div>
+
+        <!-- TEACHER RECOMMENDATIONS -->
+        <section class="card">
+            <h2 class="section-title">🌟 Recommended Teachers</h2>
+            <p class="section-description">
+                Find members who can help you learn new skills.
+            </p>
+
+            <div class="teacher-item">
+                <div>
+                    <h3>Alex Morgan</h3>
+                    <p>Python Programming · 2 years experience</p>
+                    <p class="rating">★ 4.9 / 5 · Sample rating</p>
+                </div>
+                <a href="{{ url_for('matches') }}" class="green-button">
+                    Explore Matches
+                </a>
+            </div>
+
+            <div class="teacher-item">
+                <div>
+                    <h3>Sarah Wilson</h3>
+                    <p>UI/UX Design · 3 years experience</p>
+                    <p class="rating">★ 4.8 / 5 · Sample rating</p>
+                </div>
+                <a href="{{ url_for('matches') }}" class="green-button">
+                    Explore Matches
+                </a>
+            </div>
+
+            <div class="teacher-item">
+                <div>
+                    <h3>David Thomas</h3>
+                    <p>JavaScript · 2 years experience</p>
+                    <p class="rating">★ 4.7 / 5 · Sample rating</p>
+                </div>
+                <a href="{{ url_for('matches') }}" class="green-button">
+                    Explore Matches
+                </a>
+            </div>
+        </section>
+
+        <!-- COMMUNITY -->
+        <div class="two-column">
+
+            <section class="card">
+                <h2 class="section-title">🌍 Community Activity</h2>
+
+                <div class="community-box">
+                    <h3>New skill shared!</h3>
+                    <p>A community member has added Graphic Design to their teaching skills.</p>
+                </div>
+
+                <div class="community-box">
+                    <h3>Learning milestone</h3>
+                    <p>A member has completed their first 5 learning sessions.</p>
+                </div>
+
+                <p class="note">Illustrative community updates.</p>
+            </section>
+
+            <section class="card">
+                <h2 class="section-title">🔔 Notifications</h2>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Welcome to EduSwap!</strong>
+                        <p>Start exploring skills and connecting with members.</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div>
+                        <strong>Complete Your Profile</strong>
+                        <p>Add your skills and interests to improve your matches.</p>
+                    </div>
+                    <a href="{{ url_for('profile') }}" class="gold-button">
+                        View Profile
+                    </a>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- CREDIT ACTIVITY -->
+        <section class="card">
+            <h2 class="section-title">🪙 Recent Credit Activity</h2>
+
+            <div class="activity-item">
+                <div>
+                    <strong>Welcome Login Reward</strong>
+                    <p>Initial account reward · Sample transaction</p>
+                </div>
+                <strong style="color:#356443;">+5.0 Credits</strong>
+            </div>
+
+            <div class="activity-item">
+                <div>
+                    <strong>Teaching Session Reward</strong>
+                    <p>Completed teaching session · Sample transaction</p>
+                </div>
+                <strong style="color:#356443;">+1.5 Credits</strong>
+            </div>
+
+            <p class="note">
+                Credit transfers will happen only after the session is
+                completed and confirmed by both members.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 EduSwap. Learn Together. Grow Together.
+    </footer>
+
+    <!-- CHART.JS LIBRARY -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // =====================================
+        // COLOURFUL LEARNING PROGRESS GRAPHS
+        // =====================================
+
+        // 1. SKILL COMPLETION BAR GRAPH
+        new Chart(document.getElementById("skillChart"), {
+            type: "bar",
+
+            data: {
+                labels: [
+                    "Python",
+                    "JavaScript",
+                    "UI/UX",
+                    "Communication"
+                ],
+
+                datasets: [{
+                    label: "Completion",
+
+                    data: [65, 35, 80, 50],
+
+                    backgroundColor: [
+                        "#4285F4",
+                        "#34A853",
+                        "#FB8C00",
+                        "#AB47BC"
+                    ],
+
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + "% completed";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+
+        // 2. OVERALL LEARNING GOALS DOUGHNUT GRAPH
+        new Chart(document.getElementById("goalChart"), {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Achieved",
+                    "In Progress",
+                    "Remaining"
+                ],
+
+                datasets: [{
+                    data: [3, 2, 1],
+
+                    backgroundColor: [
+                        "#20BF6B",
+                        "#F7B731",
+                        "#A55EEA"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                },
+
+                cutout: "65%"
+            }
+        });
+
+
+        // 3. WEEKLY LEARNING ACTIVITY LINE GRAPH
+        new Chart(document.getElementById("activityChart"), {
+            type: "line",
+
+            data: {
+                labels: [
+                    "Week 1",
+                    "Week 2",
+                    "Week 3",
+                    "Week 4",
+                    "Week 5",
+                    "Week 6"
+                ],
+
+                datasets: [{
+                    label: "Learning Hours",
+
+                    data: [2, 4, 3, 6, 5, 8],
+
+                    borderColor: "#7B61FF",
+                    backgroundColor: "rgba(123, 97, 255, 0.15)",
+
+                    fill: true,
+                    tension: 0.4,
+
+                    pointBackgroundColor: [
+                        "#4285F4",
+                        "#34A853",
+                        "#FB8C00",
+                        "#E84393",
+                        "#A55EEA",
+                        "#00B8A9"
+                    ],
+
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Hours"
+                        }
+                    }
+                }
+            }
+        });
+
+
+        // =====================================
+        // AI FRONTEND PREVIEW
+        // =====================================
+
+        function showAiMessage() {
+
+            const question = document.getElementById("ai-question").value.trim();
+
+            const message = document.getElementById("ai-message");
+
+            if (question === "") {
+
+                message.textContent =
+                    "Please enter what you would like to learn.";
+
+            } else {
+
+                message.textContent =
+                    "Thanks for sharing your learning goal! The AI recommendation " +
+                    "system will be connected after database and AI integration.";
+            }
+
+            message.style.display = "block";
+        }
+
+
+        // =====================================
+        // LEADERBOARD DATA
+        // =====================================
+
+        const leaderboardData = {
+
+            all: [
+                ["Sarah Wilson", "Professional · Expert Level", "2,780 XP"],
+                ["Aarav Kumar", "Student · Skilled Level", "2,450 XP"],
+                ["David Thomas", "Professional · Skilled Level", "2,340 XP"],
+                ["Priya Sharma", "Student · Explorer Level", "2,120 XP"],
+                ["Alex Morgan", "Professional · Skilled Level", "2,050 XP"],
+                ["Rahul Kumar", "Student · Explorer Level", "1,890 XP"],
+                ["Emily Johnson", "Professional · Expert Level", "1,760 XP"],
+                ["Rohan Patel", "Student · Skilled Level", "1,650 XP"],
+                ["Olivia Brown", "Professional · Explorer Level", "1,520 XP"],
+                ["Ananya Rao", "Student · Explorer Level", "1,400 XP"]
+            ],
+
+            students: [
+                ["Aarav Kumar", "Student · Skilled Level", "2,450 XP"],
+                ["Priya Sharma", "Student · Explorer Level", "2,120 XP"],
+                ["Rahul Kumar", "Student · Explorer Level", "1,890 XP"],
+                ["Rohan Patel", "Student · Skilled Level", "1,650 XP"],
+                ["Ananya Rao", "Student · Explorer Level", "1,400 XP"],
+                ["Meera Nair", "Student · Skilled Level", "1,320 XP"],
+                ["Karan Mehta", "Student · Explorer Level", "1,210 XP"],
+                ["Sneha Reddy", "Student · Skilled Level", "1,150 XP"],
+                ["Arjun Singh", "Student · Explorer Level", "1,080 XP"],
+                ["Isha Gupta", "Student · Beginner Level", "950 XP"]
+            ],
+
+            professionals: [
+                ["Sarah Wilson", "Professional · Expert Level", "2,780 XP"],
+                ["David Thomas", "Professional · Skilled Level", "2,340 XP"],
+                ["Alex Morgan", "Professional · Skilled Level", "2,050 XP"],
+                ["Emily Johnson", "Professional · Expert Level", "1,760 XP"],
+                ["Olivia Brown", "Professional · Explorer Level", "1,520 XP"],
+                ["Daniel Miller", "Professional · Skilled Level", "1,460 XP"],
+                ["Sophia Davis", "Professional · Skilled Level", "1,380 XP"],
+                ["Michael Wilson", "Professional · Explorer Level", "1,250 XP"],
+                ["Isabella Taylor", "Professional · Skilled Level", "1,170 XP"],
+                ["James Anderson", "Professional · Explorer Level", "1,020 XP"]
+            ]
+        };
+
+
+        // =====================================
+        // LEADERBOARD TABS
+        // =====================================
+
+        function showLeaderboard(category, button) {
+
+            const content = document.getElementById("leaderboard-content");
+
+            document.querySelectorAll(".tab-button").forEach(function(tab) {
+                tab.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            content.innerHTML = "";
+
+            leaderboardData[category].forEach(function(person, index) {
+
+                const row = document.createElement("div");
+                row.className = "leader-row";
+
+                const rank = document.createElement("div");
+                rank.className = "rank";
+                rank.textContent = index + 1;
+
+                const details = document.createElement("div");
+                details.className = "leader-details";
+
+                const name = document.createElement("h3");
+                name.textContent = person[0];
+
+                const description = document.createElement("p");
+                description.textContent = person[1];
+
+                details.appendChild(name);
+                details.appendChild(description);
+
+                const xp = document.createElement("div");
+                xp.className = "leader-xp";
+                xp.textContent = person[2];
+
+                row.appendChild(rank);
+                row.appendChild(details);
+                row.appendChild(xp);
+
+                content.appendChild(row);
+            });
+        }
+
+
+        // Show all 10 members when the dashboard first loads.
+        showLeaderboard(
+            "all",
+            document.querySelector(".tab-button.active")
+        );
+
+    </script>
+
+</body>
+</html>
