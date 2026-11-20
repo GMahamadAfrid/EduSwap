@@ -1,0 +1,1261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSwap | My Matches</title>
+
+<style>
+:root {
+    --green: #34483c;
+    --green-light: #526b59;
+    --gold: #e5b65b;
+    --cream: #f4f3ed;
+    --white: #ffffff;
+    --text: #26352c;
+    --muted: #788078;
+    --border: #e8e8df;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+}
+
+header {
+    background: var(--green);
+    color: white;
+    padding: 17px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+nav {
+    display: flex;
+    gap: 23px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    opacity: .85;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--gold);
+    opacity: 1;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.welcome {
+    background: linear-gradient(120deg, #34483c, #526b59);
+    color: white;
+    padding: 30px;
+    border-radius: 17px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.welcome h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #e3e9e2;
+    line-height: 1.6;
+}
+
+.welcome-tag {
+    background: rgba(255,255,255,.13);
+    padding: 15px 20px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.welcome-tag strong {
+    display: block;
+    color: var(--gold);
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.section-title {
+    font-size: 21px;
+    margin-bottom: 17px;
+    color: var(--green);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 13px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-bottom: 4px solid var(--gold);
+}
+
+.stat-card .number {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 9px 0 5px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-card.blue { border-bottom-color: #438bd5; }
+.stat-card.green { border-bottom-color: #35a878; }
+.stat-card.orange { border-bottom-color: #ed9a47; }
+.stat-card.purple { border-bottom-color: #9a70d2; }
+
+.toolbar {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+}
+
+.search-filter {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: var(--text);
+}
+
+input:focus, select:focus {
+    border-color: var(--green-light);
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tab {
+    border: 1px solid #d8ddd6;
+    background: white;
+    color: var(--green);
+    padding: 11px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tab.active {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+}
+
+.match-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.match-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 21px;
+    transition: .2s;
+}
+
+.match-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 22px rgba(0,0,0,.07);
+}
+
+.person {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.avatar {
+    width: 57px;
+    height: 57px;
+    border-radius: 50%;
+    background: #e9eee6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.person h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.person p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.compatibility {
+    margin-left: auto;
+    text-align: center;
+    background: #e8f6ed;
+    color: #23844f;
+    border-radius: 10px;
+    padding: 9px;
+    min-width: 76px;
+}
+
+.compatibility strong {
+    display: block;
+    font-size: 20px;
+}
+
+.compatibility small {
+    font-size: 10px;
+}
+
+.rating {
+    color: #d99d28;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 13px 0;
+}
+
+.skill {
+    background: #edf2eb;
+    color: #405b45;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.skill.want {
+    background: #fff2d9;
+    color: #91641b;
+}
+
+.exchange-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #f8f8f4;
+    border-radius: 9px;
+    padding: 13px;
+    margin: 14px 0;
+}
+
+.exchange-box div {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.exchange-box strong {
+    display: block;
+    font-size: 12px;
+    color: var(--green);
+}
+
+.ai-explanation {
+    background: #f0f0fa;
+    border-left: 4px solid #8973c9;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 13px 0;
+    color: #514777;
+}
+
+.ai-explanation strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.details {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.buttons {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.btn-primary {
+    background: var(--green);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--green-light);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: #342b18;
+}
+
+.btn-light {
+    background: #eef0eb;
+    color: var(--green);
+}
+
+.btn-danger {
+    background: #fce9e7;
+    color: #ad3939;
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.panel {
+    background: white;
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-top: 28px;
+}
+
+.request-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.request-row:last-child {
+    border-bottom: none;
+}
+
+.request-row h4 {
+    margin-bottom: 5px;
+}
+
+.request-row p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3d9;
+    color: #966716;
+}
+
+.accepted {
+    background: #e3f5e9;
+    color: #267b45;
+}
+
+.rejected {
+    background: #fce8e8;
+    color: #b13e3e;
+}
+
+.empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--muted);
+    background: white;
+    border-radius: 12px;
+    border: 1px dashed #ccc;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    background: var(--green);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    font-size: 13px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--green);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 9px;
+    box-shadow: 0 5px 20px #0002;
+    display: none;
+    z-index: 10;
+}
+
+@media(max-width:850px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .search-filter {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .match-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:550px) {
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .exchange-box {
+        grid-template-columns: 1fr;
+    }
+
+    .compatibility {
+        min-width: 65px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Edu<span>Swap</span></div>
+
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('matches') }}" class="active">My Matches</a>
+        <a href="{{ url_for('home') }}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <div>
+            <h1>Find Your Perfect Learning Partner! 🤝</h1>
+            <p>
+                Discover people who can teach what you want to learn
+                and learn what you can teach.
+            </p>
+        </div>
+
+        <div class="welcome-tag">
+            <strong>AI MATCH</strong>
+            Smart Skill Exchange
+        </div>
+    </section>
+
+    <!-- MATCH STATISTICS -->
+
+    <h2 class="section-title">Your Matching Overview</h2>
+
+    <section class="stats">
+
+        <div class="stat-card blue">
+            <p>Potential Matches</p>
+            <div class="number" id="potentialCount">06</div>
+            <p>People to learn with</p>
+        </div>
+
+        <div class="stat-card green">
+            <p>Accepted Requests</p>
+            <div class="number" id="acceptedCount">02</div>
+            <p>Active partnerships</p>
+        </div>
+
+        <div class="stat-card orange">
+            <p>Pending Requests</p>
+            <div class="number" id="pendingCount">03</div>
+            <p>Waiting for response</p>
+        </div>
+
+        <div class="stat-card purple">
+            <p>Average Compatibility</p>
+            <div class="number">89%</div>
+            <p>Across sample matches</p>
+        </div>
+
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+
+    <section class="toolbar">
+
+        <h2 class="section-title">Discover Learning Partners</h2>
+
+        <p style="color:#788078;font-size:13px;">
+            Search for students and professionals with complementary skills.
+        </p>
+
+        <div class="search-filter">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by name or skill..."
+                oninput="renderMatches()"
+            >
+
+            <select id="skillFilter" onchange="renderMatches()">
+                <option value="">All Skills</option>
+                <option value="Python">Python</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="Communication">Communication</option>
+                <option value="Excel">Excel</option>
+                <option value="Data Science">Data Science</option>
+            </select>
+
+            <select id="typeFilter" onchange="renderMatches()">
+                <option value="">All Account Types</option>
+                <option value="Student">Students</option>
+                <option value="Professional">Professionals</option>
+            </select>
+
+            <select id="availabilityFilter" onchange="renderMatches()">
+                <option value="">Any Availability</option>
+                <option value="Weekdays">Weekdays</option>
+                <option value="Weekends">Weekends</option>
+                <option value="Evenings">Evenings</option>
+            </select>
+
+        </div>
+
+    </section>
+
+    <!-- MATCH TABS -->
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('all',this)">
+            ✨ All Matches
+        </button>
+
+        <button class="tab" onclick="switchTab('high',this)">
+            ⭐ Best Matches
+        </button>
+
+        <button class="tab" onclick="switchTab('student',this)">
+            🎓 Students
+        </button>
+
+        <button class="tab" onclick="switchTab('professional',this)">
+            💼 Professionals
+        </button>
+    </div>
+
+    <div class="match-grid" id="matchContainer"></div>
+
+    <!-- INCOMING REQUESTS -->
+
+    <section class="panel">
+
+        <h2 class="section-title">📩 Incoming Exchange Requests</h2>
+
+        <div id="incomingRequests"></div>
+
+    </section>
+
+    <!-- OUTGOING REQUESTS -->
+
+    <section class="panel">
+
+        <h2 class="section-title">📤 Outgoing Exchange Requests</h2>
+
+        <div id="outgoingRequests"></div>
+
+    </section>
+
+    <!-- ACTIVE PARTNERSHIPS -->
+
+    <section class="panel">
+
+        <h2 class="section-title">🤝 Accepted Partnerships</h2>
+
+        <div id="acceptedRequests"></div>
+
+    </section>
+
+    <!-- SESSIONS -->
+
+    <section class="panel">
+
+        <h2 class="section-title">📅 Learning Sessions</h2>
+
+        <div class="request-row">
+            <div>
+                <h4>Python Programming Session</h4>
+                <p>With Priya Sharma · 60 minutes · Online</p>
+                <p>Scheduled: Sample session</p>
+            </div>
+            <span class="status accepted">Upcoming</span>
+        </div>
+
+        <div class="request-row">
+            <div>
+                <h4>UI/UX Design Discussion</h4>
+                <p>With Arjun Kumar · 90 minutes · Online</p>
+                <p>Sample completed session</p>
+            </div>
+            <span class="status accepted">Completed</span>
+        </div>
+
+        <p style="font-size:12px;color:#888;margin-top:12px;">
+            Session information is sample data until database integration.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 EduSwap | Learn Together. Grow Together.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// SAMPLE MATCH DATA
+// Replace these records with database data when backend integration is ready.
+
+const matches = [
+    {
+        id: 1,
+        name: "Priya Sharma",
+        avatar: "👩‍🎓",
+        type: "Student",
+        title: "Computer Science Student",
+        rating: 4.9,
+        reviews: 24,
+        compatibility: 98,
+        experience: "Intermediate",
+        teaches: ["Python", "Data Science"],
+        learns: ["UI/UX Design", "JavaScript"],
+        availability: "Weekends",
+        mode: "Online",
+        explanation: "Priya can teach you Python and Data Science. She also wants to learn UI/UX Design, which you can offer. Your skills complement each other very well."
+    },
+    {
+        id: 2,
+        name: "Arjun Kumar",
+        avatar: "👨‍💻",
+        type: "Professional",
+        title: "Frontend Developer",
+        rating: 4.8,
+        reviews: 38,
+        compatibility: 96,
+        experience: "Advanced",
+        teaches: ["JavaScript", "UI/UX Design"],
+        learns: ["Python", "Communication"],
+        availability: "Evenings",
+        mode: "Online",
+        explanation: "Arjun has professional experience in JavaScript and design. He wants to improve his Python skills, creating a useful two-way exchange."
+    },
+    {
+        id: 3,
+        name: "Sneha Reddy",
+        avatar: "👩‍💻",
+        type: "Student",
+        title: "IT Student",
+        rating: 4.7,
+        reviews: 19,
+        compatibility: 93,
+        experience: "Beginner",
+        teaches: ["Communication", "Excel"],
+        learns: ["Python", "Data Science"],
+        availability: "Weekends",
+        mode: "Online",
+        explanation: "Sneha can help you improve communication and Excel while looking for support with Python and Data Science."
+    },
+    {
+        id: 4,
+        name: "Rahul Mehta",
+        avatar: "👨‍💼",
+        type: "Professional",
+        title: "Data Analyst",
+        rating: 4.9,
+        reviews: 42,
+        compatibility: 91,
+        experience: "Advanced",
+        teaches: ["Excel", "Data Science"],
+        learns: ["JavaScript", "UI/UX Design"],
+        availability: "Weekdays",
+        mode: "Online",
+        explanation: "Rahul has data analysis experience and can help you with Excel. He is interested in learning JavaScript and design."
+    },
+    {
+        id: 5,
+        name: "Ananya Das",
+        avatar: "👩‍🎓",
+        type: "Student",
+        title: "Engineering Student",
+        rating: 4.6,
+        reviews: 12,
+        compatibility: 87,
+        experience: "Intermediate",
+        teaches: ["UI/UX Design"],
+        learns: ["Python", "Excel"],
+        availability: "Evenings",
+        mode: "Online",
+        explanation: "Ananya has UI/UX design skills and is interested in learning Python. This could be a useful exchange."
+    },
+    {
+        id: 6,
+        name: "Vikram Singh",
+        avatar: "👨‍💻",
+        type: "Professional",
+        title: "Software Engineer",
+        rating: 4.8,
+        reviews: 31,
+        compatibility: 84,
+        experience: "Advanced",
+        teaches: ["Python", "JavaScript"],
+        learns: ["Communication", "Excel"],
+        availability: "Weekends",
+        mode: "Online",
+        explanation: "Vikram can support programming lessons and would like to improve communication and Excel."
+    }
+];
+
+let currentTab = "all";
+
+let incoming = [
+    {
+        id: 101,
+        name: "Sneha Reddy",
+        skill: "Communication",
+        wants: "Python",
+        status: "Pending"
+    },
+    {
+        id: 102,
+        name: "Rahul Mehta",
+        skill: "Excel",
+        wants: "JavaScript",
+        status: "Pending"
+    },
+    {
+        id: 103,
+        name: "Ananya Das",
+        skill: "UI/UX Design",
+        wants: "Python",
+        status: "Pending"
+    }
+];
+
+let outgoing = [
+    {
+        id: 201,
+        name: "Priya Sharma",
+        skill: "Python",
+        wants: "UI/UX Design",
+        status: "Pending"
+    },
+    {
+        id: 202,
+        name: "Arjun Kumar",
+        skill: "JavaScript",
+        wants: "Communication",
+        status: "Pending"
+    }
+];
+
+let accepted = [
+    {
+        id: 301,
+        name: "Vikram Singh",
+        skill: "Python",
+        wants: "Communication",
+        status: "Accepted"
+    },
+    {
+        id: 302,
+        name: "Rahul Mehta",
+        skill: "Excel",
+        wants: "UI/UX Design",
+        status: "Accepted"
+    }
+];
+
+// SHOW NOTIFICATION
+
+function notify(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 2800);
+}
+
+// SWITCH MATCH TABS
+
+function switchTab(tab, button) {
+    currentTab = tab;
+
+    document.querySelectorAll(".tab").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    renderMatches();
+}
+
+// RENDER MATCH CARDS
+
+function renderMatches() {
+
+    const container = document.getElementById("matchContainer");
+
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const skill = document.getElementById("skillFilter").value;
+    const type = document.getElementById("typeFilter").value;
+    const availability = document.getElementById("availabilityFilter").value;
+
+    let filtered = matches.filter(person => {
+
+        const searchable = (
+            person.name + " " +
+            person.title + " " +
+            person.teaches.join(" ") + " " +
+            person.learns.join(" ")
+        ).toLowerCase();
+
+        const searchMatch = searchable.includes(search);
+
+        const skillMatch = !skill ||
+            person.teaches.includes(skill) ||
+            person.learns.includes(skill);
+
+        const typeMatch = !type || person.type === type;
+
+        const availabilityMatch = !availability ||
+            person.availability === availability;
+
+        let tabMatch = true;
+
+        if (currentTab === "high") {
+            tabMatch = person.compatibility >= 90;
+        }
+
+        if (currentTab === "student") {
+            tabMatch = person.type === "Student";
+        }
+
+        if (currentTab === "professional") {
+            tabMatch = person.type === "Professional";
+        }
+
+        return searchMatch &&
+            skillMatch &&
+            typeMatch &&
+            availabilityMatch &&
+            tabMatch;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty" style="grid-column:1/-1;">
+                <h3>No matching partners found.</h3>
+                <p style="margin-top:8px;">Try changing your search or filters.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(person => {
+
+        const alreadySent = outgoing.some(
+            request => request.name === person.name &&
+            request.status === "Pending"
+        );
+
+        const alreadyAccepted = accepted.some(
+            request => request.name === person.name
+        );
+
+        let actionButton = "";
+
+        if (alreadyAccepted) {
+            actionButton = `<button class="btn btn-light" disabled>✓ Connected</button>`;
+        } else if (alreadySent) {
+            actionButton = `<button class="btn btn-light" disabled>Request Sent</button>`;
+        } else {
+            actionButton = `
+                <button class="btn btn-primary"
+                    onclick="sendRequest(${person.id})">
+                    Send Exchange Request
+                </button>
+            `;
+        }
+
+        return `
+            <article class="match-card">
+
+                <div class="person">
+
+                    <div class="avatar">${person.avatar}</div>
+
+                    <div>
+                        <h3>${person.name}</h3>
+                        <p>${person.title} · ${person.type}</p>
+                    </div>
+
+                    <div class="compatibility">
+                        <strong>${person.compatibility}%</strong>
+                        <small>MATCH</small>
+                    </div>
+
+                </div>
+
+                <div class="rating">
+                    ★ ${person.rating} (${person.reviews} reviews)
+                </div>
+
+                <div class="exchange-box">
+
+                    <div>
+                        <strong>🎓 Can Teach You</strong>
+                        ${person.teaches.join(", ")}
+                    </div>
+
+                    <div>
+                        <strong>📚 Wants to Learn</strong>
+                        ${person.learns.join(", ")}
+                    </div>
+
+                </div>
+
+                <p style="font-size:12px;font-weight:bold;color:#34483c;">
+                    Two-Way Skill Exchange
+                </p>
+
+                <div class="skills">
+                    ${person.teaches.map(s =>
+                        `<span class="skill">${s}</span>`
+                    ).join("")}
+
+                    ${person.learns.map(s =>
+                        `<span class="skill want">${s}</span>`
+                    ).join("")}
+                </div>
+
+                <div class="details">
+                    <span>⭐ ${person.experience}</span>
+                    <span>🕒 ${person.availability}</span>
+                    <span>💻 ${person.mode}</span>
+                </div>
+
+                <div class="ai-explanation">
+                    <strong>✨ AI Match Explanation</strong>
+                    ${person.explanation}
+                </div>
+
+                <div class="buttons">
+                    ${actionButton}
+
+                    <button class="btn btn-gold"
+                        onclick="showProfile(${person.id})">
+                        View Details
+                    </button>
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+// SEND EXCHANGE REQUEST
+
+function sendRequest(id) {
+
+    const person = matches.find(item => item.id === id);
+
+    if (!person) return;
+
+    if (outgoing.some(item => item.name === person.name)) {
+        notify("You already have a request with this person.");
+        return;
+    }
+
+    outgoing.push({
+        id: Date.now(),
+        name: person.name,
+        skill: person.teaches[0],
+        wants: person.learns[0],
+        status: "Pending"
+    });
+
+    renderAll();
+    notify("Exchange request sent successfully! (Demo only)");
+}
+
+// VIEW PROFILE DETAILS
+
+function showProfile(id) {
+
+    const person = matches.find(item => item.id === id);
+
+    if (!person) return;
+
+    alert(
+        "Name: " + person.name +
+        "\nAccount: " + person.type +
+        "\nRating: " + person.rating +
+        "\nCompatibility: " + person.compatibility + "%" +
+        "\nCan teach: " + person.teaches.join(", ") +
+        "\nWants to learn: " + person.learns.join(", ") +
+        "\nAvailability: " + person.availability +
+        "\n\n" + person.explanation
+    );
+}
+
+// RENDER REQUEST LISTS
+
+function renderRequests() {
+
+    document.getElementById("incomingRequests").innerHTML =
+        incoming.length ? incoming.map(item => `
+
+            <div class="request-row">
+
+                <div>
+                    <h4>${item.name}</h4>
+                    <p>Offers: ${item.skill} · Wants: ${item.wants}</p>
+                    <span class="status ${item.status.toLowerCase()}">
+                        ${item.status}
+                    </span>
+                </div>
+
+                <div class="buttons">
+                    ${
+                        item.status === "Pending"
+                        ? `
+                            <button class="btn btn-primary"
+                                onclick="acceptRequest(${item.id})">
+                                Accept
+                            </button>
+
+                            <button class="btn btn-danger"
+                                onclick="rejectRequest(${item.id})">
+                                Reject
+                            </button>
+                        `
+                        : ""
+                    }
+                </div>
+
+            </div>
+
+        `).join("") : `<div class="empty">No incoming requests.</div>`;
+
+
+    document.getElementById("outgoingRequests").innerHTML =
+        outgoing.length ? outgoing.map(item => `
+
+            <div class="request-row">
+
+                <div>
+                    <h4>${item.name}</h4>
+                    <p>Offering: ${item.skill} · Interested in: ${item.wants}</p>
+                </div>
+
+                <span class="status ${item.status.toLowerCase()}">
+                    ${item.status}
+                </span>
+
+            </div>
+
+        `).join("") : `<div class="empty">No outgoing requests.</div>`;
+
+
+    document.getElementById("acceptedRequests").innerHTML =
+        accepted.length ? accepted.map(item => `
+
+            <div class="request-row">
+
+                <div>
+                    <h4>${item.name}</h4>
+                    <p>Skill exchange: ${item.skill} ↔ ${item.wants}</p>
+                </div>
+
+                <span class="status accepted">Connected</span>
+
+            </div>
+
+        `).join("") : `<div class="empty">No accepted partnerships yet.</div>`;
+
+}
+
+// ACCEPT REQUEST
+
+function acceptRequest(id) {
+
+    const request = incoming.find(item => item.id === id);
+
+    if (!request || request.status !== "Pending") return;
+
+    request.status = "Accepted";
+
+    accepted.push({
+        ...request
+    });
+
+    renderAll();
+    notify("Request accepted! (Demo only)");
+}
+
+// REJECT REQUEST
+
+function rejectRequest(id) {
+
+    const request = incoming.find(item => item.id === id);
+
+    if (!request || request.status !== "Pending") return;
+
+    request.status = "Rejected";
+
+    renderAll();
+    notify("Request rejected. (Demo only)");
+}
+
+// UPDATE COUNTERS
+
+function updateStats() {
+
+    document.getElementById("potentialCount").textContent =
+        matches.length.toString().padStart(2, "0");
+
+    document.getElementById("acceptedCount").textContent =
+        accepted.length.toString().padStart(2, "0");
+
+    document.getElementById("pendingCount").textContent =
+        (
+            incoming.filter(r => r.status === "Pending").length +
+            outgoing.filter(r => r.status === "Pending").length
+        ).toString().padStart(2, "0");
+}
+
+// REFRESH ALL SECTIONS
+
+function renderAll() {
+    renderMatches();
+    renderRequests();
+    updateStats();
+}
+
+// INITIAL DISPLAY
+
+renderAll();
+
+</script>
+
+</body>
+</html>
