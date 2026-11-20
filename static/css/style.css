@@ -2833,3 +2833,56 @@ body:has(.login-container) .welcome-content .study-partners {
         height: 135px;
     }
 }
+/* Flask flash messages */
+.flash-messages {
+    margin: 15px 0;
+}
+
+.flash-message {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+/* ==========================================
+   EDUSWAP LOGIN - ERROR MESSAGE SPACING FIX
+========================================== */
+
+/* Remove default input bottom spacing */
+body:has(.login-container) .form-content form #login_id,
+body:has(.login-container) .form-content form #password {
+    margin-bottom: 0 !important;
+}
+
+/* Remove extra password wrapper spacing */
+body:has(.login-container) .form-content form .password-wrapper {
+    margin-bottom: 0 !important;
+}
+
+/* Error messages directly below their fields */
+body:has(.login-container) .form-content form .field-error {
+    display: block;
+    color: #dc2626 !important;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 4px 0 14px !important;
+    padding: 0 !important;
+}
+
+/* Hide empty or expired errors */
+body:has(.login-container) .form-content form .field-error.hidden {
+    display: none !important;
+}
+
+/* Database error */
+body:has(.login-container) .form-content .database-error {
+    color: #dc2626 !important;
+    font-size: 13px;
+    margin: 5px 0 14px;
+    text-align: left;
+}

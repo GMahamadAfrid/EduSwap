@@ -33,13 +33,14 @@
 
                 <p class="tagline">
                     Learn Together. Grow Together.
-                </p><img
-    src="{{ url_for('static', filename='images/eduswap-online-learning.png') }}"
-    alt="Students teaching and learning online"
-    class="study-partners"
->
-               
-            </div> 
+                </p>
+
+                <img
+                    src="{{ url_for('static', filename='images/eduswap-online-learning.png') }}"
+                    alt="Students teaching and learning online"
+                    class="study-partners"
+                >
+            </div>
 
         </div>
 
@@ -54,7 +55,7 @@
                     Welcome back! Please enter your details.
                 </p>
 
-                <form method="POST" action="#">
+                <form method="POST" action="{{ url_for('home') }}">
 
                     <!-- Email or Mobile Number -->
                     <label for="login_id">
@@ -67,8 +68,17 @@
                         name="login_id"
                         placeholder="Enter your email or mobile number"
                         autocomplete="username"
+                        value="{{ entered_login_id|default('') }}"
                         required
                     >
+
+                    <!-- Email / Mobile Error -->
+                    <div
+                        id="login-id-error"
+                        class="field-error {% if not login_id_error %}hidden{% endif %}"
+                        role="alert"
+                    >{{ login_id_error|default('') }}</div>
+
 
                     <!-- Password -->
                     <label for="password">Password</label>
@@ -89,7 +99,8 @@
                             class="toggle-password"
                             id="togglePassword"
                             aria-label="Show password"
-                            title="Show password">
+                            title="Show password"
+                        >
 
                             <svg id="eyeIcon"
                                 xmlns="http://www.w3.org/2000/svg"
@@ -112,6 +123,22 @@
                         </button>
 
                     </div>
+
+                    <!-- Password Error -->
+                    <div
+                        id="password-error"
+                        class="field-error {% if not password_error %}hidden{% endif %}"
+                        role="alert"
+                    >{{ password_error|default('') }}</div>
+
+
+                    <!-- Database Error -->
+                    {% if database_error %}
+                        <div class="database-error" id="database-error" role="alert">
+                            {{ database_error }}
+                        </div>
+                    {% endif %}
+
 
                     <div class="form-options">
 
@@ -144,6 +171,33 @@
         </div>
 
     </div>
+
+
+    <!-- Error Messages: Disappear After 30 Seconds -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const errorMessages = [
+                document.getElementById("login-id-error"),
+                document.getElementById("password-error"),
+                document.getElementById("database-error")
+            ];
+
+            errorMessages.forEach(function(message) {
+
+                if (message && message.textContent.trim() !== "") {
+
+                    setTimeout(function() {
+                        message.classList.add("hidden");
+                    }, 30000);
+
+                }
+
+            });
+
+        });
+    </script>
+
 
     <!-- Password Show/Hide Script -->
     <script>
