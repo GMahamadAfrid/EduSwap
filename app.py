@@ -107,12 +107,14 @@ def home():
                     {"login_id": login_id}
                 ).mappings().first()
 
-            # Incorrect email or mobile number
+            # Account does not exist
             if not user:
                 return render_template(
                     "login.html",
                     entered_login_id=login_id,
-                    login_id_error="Email or mobile number is incorrect."
+                    login_id_error=(
+                        "Account not found. Please sign up to create an account."
+                    )
                 )
 
             # Incorrect password
@@ -170,7 +172,7 @@ def home():
             if request.form.get("remember"):
                 session.permanent = True
 
-            # No welcome flash message on the login page.
+            # Redirect to dashboard after successful login
             return redirect(url_for("dashboard"))
 
         except SQLAlchemyError:
@@ -258,7 +260,6 @@ def register():
                 flash("Please complete all professional details.")
                 return redirect(url_for("register"))
 
-            # Convert form experience ranges into integer estimates.
             experience_mapping = {
                 "0-1": 0,
                 "1-3": 2,
