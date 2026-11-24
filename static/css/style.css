@@ -2883,6 +2883,1445 @@ body:has(.login-container) .form-content form .field-error.hidden {
 body:has(.login-container) .form-content .database-error {
     color: #dc2626 !important;
     font-size: 13px;
-    margin: 5px 0 14px;
+    margin: 5px 0 14px;     
     text-align: left;
 }
+
+/* =========================================
+   EDUSWAP PUBLIC HOME PAGE
+   ========================================= */
+
+.home-page {
+    margin: 0;
+    background: #fbfaf5;
+    color: #24352c;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.home-page * {
+    box-sizing: border-box;
+}
+
+.home-page a {
+    text-decoration: none;
+}
+
+.home-header {
+    background: #ffffff;
+    padding: 16px 7%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.home-nav {
+    max-width: 1300px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.home-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #176b45;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.logo-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #176b45;
+    color: #f7d77b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.home-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.home-nav-links a,
+.home-login {
+    color: #45564c;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.home-nav-links a:hover,
+.home-login:hover {
+    color: #c18b22;
+}
+
+.home-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.home-signup {
+    background: #176b45;
+    color: #ffffff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.home-signup:hover,
+.primary-btn:hover {
+    background: #105537;
+    transform: translateY(-2px);
+}
+
+
+/* HERO */
+
+.home-hero {
+    min-height: 600px;
+    padding: 85px 8%;
+    background: linear-gradient(120deg, #f3f5e9, #fffaf0);
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 60px;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero-tag,
+.section-tag {
+    display: inline-block;
+    color: #a97817;
+    background: #f8edcf;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.hero-content h1 {
+    font-size: clamp(38px, 5vw, 62px);
+    line-height: 1.15;
+    color: #174c35;
+    margin: 25px 0;
+    letter-spacing: -1.5px;
+}
+
+.hero-content h1 span {
+    color: #c18b22;
+}
+
+.hero-content > p {
+    color: #68756c;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 580px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 32px;
+}
+
+.primary-btn,
+.secondary-btn {
+    display: inline-block;
+    padding: 15px 25px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.primary-btn {
+    background: #176b45;
+    color: #ffffff;
+}
+
+.secondary-btn {
+    background: #ffffff;
+    color: #176b45;
+    border: 1px solid #d6dfd3;
+}
+
+.secondary-btn:hover {
+    border-color: #176b45;
+    background: #f1f6ef;
+}
+
+.hero-highlights {
+    display: flex;
+    gap: 45px;
+    margin-top: 48px;
+}
+
+.hero-highlights div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hero-highlights strong {
+    color: #176b45;
+    font-size: 18px;
+}
+
+.hero-highlights span {
+    color: #89928b;
+    font-size: 13px;
+}
+
+.hero-visual {
+    min-height: 390px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.hero-main-card {
+    width: 340px;
+    min-height: 300px;
+    background: #176b45;
+    color: #ffffff;
+    border-radius: 25px;
+    padding: 38px;
+    box-shadow: 0 25px 55px rgba(23, 107, 69, 0.2);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: #f5d47b;
+    color: #176b45;
+    font-size: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-main-card h3 {
+    font-size: 25px;
+    margin: 22px 0 10px;
+}
+
+.hero-main-card p {
+    color: #e2eee6;
+    line-height: 1.6;
+}
+
+.hero-skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.hero-skill-pills span {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.floating-card {
+    position: absolute;
+    background: #ffffff;
+    padding: 14px 17px;
+    border-radius: 13px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.floating-card > span {
+    font-size: 25px;
+}
+
+.floating-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.floating-card strong {
+    color: #24523b;
+    font-size: 13px;
+}
+
+.floating-card small {
+    color: #89928b;
+    font-size: 11px;
+}
+
+.floating-card-one {
+    top: 30px;
+    right: -15px;
+}
+
+.floating-card-two {
+    bottom: 25px;
+    left: -20px;
+}
+
+
+/* COMMON SECTIONS */
+
+.home-section {
+    padding: 85px 8%;
+}
+
+.section-heading {
+    max-width: 720px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+.section-heading h2 {
+    color: #174c35;
+    font-size: clamp(28px, 3.5vw, 40px);
+    line-height: 1.25;
+    margin: 18px 0;
+}
+
+.section-heading > p {
+    color: #738078;
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.about-content,
+.steps-container,
+.skills-grid,
+.why-grid,
+.testimonial-grid {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    gap: 24px;
+}
+
+.about-content {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.about-card,
+.step-card,
+.skill-card,
+.why-card,
+.testimonial-card {
+    background: #ffffff;
+    border: 1px solid #edf0e8;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(32, 67, 45, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.about-card:hover,
+.step-card:hover,
+.skill-card:hover,
+.why-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(32, 67, 45, 0.09);
+}
+
+.about-icon,
+.skill-card > span,
+.why-card > span {
+    font-size: 35px;
+}
+
+.about-card h3,
+.step-card h3,
+.skill-card h3,
+.why-card h3 {
+    color: #24583d;
+    margin: 18px 0 10px;
+}
+
+.about-card p,
+.step-card p,
+.skill-card p,
+.why-card p {
+    color: #748078;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* HOW IT WORKS */
+
+.how-section {
+    background: #f0f4e9;
+}
+
+.steps-container {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.step-card {
+    position: relative;
+    padding-top: 38px;
+}
+
+.step-number {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    color: #e4e9df;
+    font-size: 40px;
+    font-weight: 900;
+}
+
+.step-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 18px;
+    background: #f8edcf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+
+/* SKILLS */
+
+.skills-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.skill-card {
+    text-align: center;
+}
+
+.skills-cta {
+    text-align: center;
+    margin-top: 42px;
+}
+
+
+/* WHY EDUSWAP */
+
+.why-section {
+    background: #fffaf0;
+}
+
+.why-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.why-card {
+    padding: 27px;
+}
+
+
+/* TESTIMONIALS */
+
+.testimonial-grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 950px;
+}
+
+.testimonial-stars {
+    color: #d4a32e;
+    font-size: 19px;
+    letter-spacing: 3px;
+}
+
+.testimonial-card p {
+    color: #637269;
+    line-height: 1.8;
+    font-style: italic;
+}
+
+.testimonial-card strong,
+.testimonial-card > span {
+    display: block;
+}
+
+.testimonial-card strong {
+    color: #24583d;
+    margin-top: 20px;
+}
+
+.testimonial-card > span {
+    color: #89928b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.demo-note {
+    text-align: center;
+    color: #929b94;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+
+/* FAQ */
+
+.faq-section {
+    background: #f0f4e9;
+}
+
+.faq-list {
+    max-width: 800px;
+    margin: auto;
+}
+
+.faq-item {
+    background: #ffffff;
+    padding: 20px 24px;
+    margin-bottom: 13px;
+    border-radius: 11px;
+    border: 1px solid #e7ece3;
+}
+
+.faq-item summary {
+    color: #24583d;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.faq-item p {
+    color: #738078;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+
+/* FINAL CTA */
+
+.home-cta {
+    background: #176b45;
+    color: #ffffff;
+    padding: 75px 8%;
+    text-align: center;
+}
+
+.home-cta > span {
+    color: #f5d47b;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.home-cta h2 {
+    max-width: 800px;
+    margin: 20px auto;
+    font-size: clamp(28px, 4vw, 42px);
+}
+
+.home-cta p {
+    color: #e0eee5;
+    line-height: 1.7;
+}
+
+.cta-button {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 15px 30px;
+    border-radius: 9px;
+    background: #f5d47b;
+    color: #174c35;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.cta-button:hover {
+    background: #ffffff;
+    transform: translateY(-2px);
+}
+
+
+/* FOOTER */
+
+.home-footer {
+    background: #123e2b;
+    color: #ffffff;
+    padding: 60px 8% 20px;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 40px;
+}
+
+.footer-brand .home-logo {
+    color: #ffffff;
+}
+
+.footer-brand p,
+.footer-links p {
+    color: #c4d5ca;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.footer-links h3 {
+    color: #f5d47b;
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.footer-links a {
+    color: #d4e1d8;
+    font-size: 14px;
+}
+
+.footer-links a:hover {
+    color: #f5d47b;
+}
+
+.footer-bottom {
+    max-width: 1200px;
+    margin: 45px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.footer-bottom p {
+    color: #b6cbbd;
+    font-size: 12px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+    .home-nav-links {
+        gap: 13px;
+    }
+
+    .home-nav-links a {
+        font-size: 12px;
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr 0.8fr;
+        gap: 25px;
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .home-header {
+        padding: 14px 5%;
+    }
+
+    .home-nav {
+        flex-wrap: wrap;
+    }
+
+    .home-nav-links {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding: 8px 0;
+    }
+
+    .home-nav-actions {
+        gap: 12px;
+    }
+
+    .home-hero {
+        grid-template-columns: 1fr;
+        padding: 65px 6%;
+    }
+
+    .hero-visual {
+        min-height: 350px;
+    }
+
+    .hero-main-card {
+        width: min(340px, 90%);
+    }
+
+    .floating-card-one {
+        right: 0;
+    }
+
+    .floating-card-two {
+        left: 0;
+    }
+
+    .home-section {
+        padding: 65px 6%;
+    }
+
+    .about-content,
+    .steps-container,
+    .skills-grid,
+    .why-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .testimonial-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-highlights {
+        gap: 25px;
+    }
+}
+
+@media (max-width: 520px) {
+    .about-content,
+    .steps-container,
+    .skills-grid,
+    .why-grid,
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-content h1 {
+        font-size: 39px;
+    }
+
+    .hero-highlights {
+        gap: 18px;
+    }
+
+    .hero-highlights strong {
+        font-size: 16px;
+    }
+
+    .hero-highlights span {
+        font-size: 11px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+    }
+
+    .home-nav-actions {
+        margin-left: auto;
+    }
+}
+
+/* FIX: Prevent existing dashboard styles from affecting the public home page */
+
+html,
+body.home-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+}
+
+body.home-page {
+    display: block !important;
+    position: static !important;
+}
+
+.home-page main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.home-page .home-header {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+}
+
+.home-page .home-nav {
+    position: static !important;
+    width: 100% !important;
+    max-width: 1300px !important;
+    margin: auto !important;
+}
+
+.home-page .home-footer {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+}
+
+.home-page .footer-content {
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: auto !important;
+}
+
+.home-page .home-section,
+.home-page .home-hero,
+.home-page .home-cta {
+    width: 100% !important;
+    max-width: 100% !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+}
+
+/* =====================================
+   EDUSWAP HOME PAGE - LOGIN PAGE THEME
+   ===================================== */
+
+.home-page {
+    background: #faf0de;
+    color: #263622;
+}
+
+/* Navigation */
+.home-page .home-header {
+    background: #faf0de;
+    border-bottom: 1px solid #e6d5b7;
+}
+
+.home-page .home-logo {
+    color: #263622;
+}
+
+.home-page .logo-icon {
+    background: #183326;
+    color: #e8b84e;
+}
+
+.home-page .home-nav-links a,
+.home-page .home-login {
+    color: #263622;
+}
+
+.home-page .home-nav-links a:hover,
+.home-page .home-login:hover {
+    color: #b27b25;
+}
+
+.home-page .home-signup,
+.home-page .primary-btn {
+    background: linear-gradient(100deg, #bd8830, #e6b84f);
+    color: #17271b;
+}
+
+/* Hero */
+.home-page .home-hero {
+    background: #183326;
+}
+
+.home-page .hero-content h1 {
+    color: #faf0de;
+}
+
+.home-page .hero-content h1 span {
+    color: #e8b84e;
+}
+
+.home-page .hero-content > p {
+    color: #e6dfce;
+}
+
+.home-page .hero-tag,
+.home-page .section-tag {
+    background: #f3dfb4;
+    color: #8b611c;
+}
+
+.home-page .hero-highlights strong {
+    color: #e8b84e;
+}
+
+.home-page .hero-highlights span {
+    color: #e6dfce;
+}
+
+.home-page .hero-main-card {
+    background: #faf0de;
+    color: #263622;
+}
+
+.home-page .hero-main-card h3 {
+    color: #263622;
+}
+
+.home-page .hero-main-card p {
+    color: #74664e;
+}
+
+.home-page .hero-card-icon {
+    background: #e8b84e;
+    color: #263622;
+}
+
+.home-page .hero-skill-pills span {
+    background: #183326;
+    color: #faf0de;
+    border-color: #b88b43;
+}
+
+/* Light sections */
+.home-page .home-section {
+    background: #faf0de;
+}
+
+.home-page .section-heading h2 {
+    color: #263622;
+}
+
+.home-page .section-heading > p {
+    color: #74664e;
+}
+
+/* Cards */
+.home-page .about-card,
+.home-page .step-card,
+.home-page .skill-card,
+.home-page .why-card,
+.home-page .testimonial-card {
+    background: #fff9ed;
+    border: 1px solid #e5d2ad;
+    box-shadow: 0 8px 25px rgba(45, 39, 20, 0.07);
+}
+
+.home-page .about-card h3,
+.home-page .step-card h3,
+.home-page .skill-card h3,
+.home-page .why-card h3,
+.home-page .testimonial-card strong {
+    color: #263622;
+}
+
+.home-page .about-card p,
+.home-page .step-card p,
+.home-page .skill-card p,
+.home-page .why-card p,
+.home-page .testimonial-card p {
+    color: #74664e;
+}
+
+.home-page .step-number {
+    color: #eadfc9;
+}
+
+.home-page .step-icon {
+    background: #f3dfb4;
+}
+
+/* Alternate sections */
+.home-page .how-section,
+.home-page .faq-section {
+    background: #eee3ce;
+}
+
+.home-page .why-section {
+    background: #f6ead5;
+}
+
+/* Gold highlights */
+.home-page .testimonial-stars {
+    color: #bd8830;
+}
+
+.home-page .faq-item {
+    background: #fff9ed;
+    border-color: #e5d2ad;
+}
+
+.home-page .faq-item summary {
+    color: #263622;
+}
+
+.home-page .faq-item p {
+    color: #74664e;
+}
+
+/* Buttons */
+.home-page .secondary-btn {
+    background: #faf0de;
+    color: #263622;
+    border-color: #d6b979;
+}
+
+.home-page .secondary-btn:hover {
+    background: #f3dfb4;
+    border-color: #bd8830;
+}
+
+/* Final call to action */
+.home-page .home-cta {
+    background: #183326;
+    color: #faf0de;
+}
+
+.home-page .home-cta > span {
+    color: #e8b84e;
+}
+
+.home-page .home-cta p {
+    color: #e6dfce;
+}
+
+.home-page .cta-button {
+    background: linear-gradient(100deg, #bd8830, #e6b84e);
+    color: #17271b;
+}
+
+/* Footer */
+.home-page .home-footer {
+    background: #10271c;
+}
+
+.home-page .footer-brand .home-logo {
+    color: #faf0de;
+}
+
+.home-page .footer-links h3 {
+    color: #e8b84e;
+}
+
+/* Floating cards */
+.home-page .floating-card {
+    background: #faf0de;
+}
+
+.home-page .floating-card strong {
+    color: #263622;
+}
+
+/* Keep decorative cards from overflowing the hero card */
+.home-page .floating-card {
+    display: none;
+}
+
+/* EDUSWAP HERO ILLUSTRATION */
+
+.home-page .hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.home-page .hero-learning-image {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    object-fit: contain;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+}
+
+@media (max-width: 760px) {
+    .home-page .hero-learning-image {
+        max-width: 520px;
+    }
+}
+
+/* EDUSWAP HERO IMAGE */
+
+
+.home-page .hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin-top: -35px;
+}
+
+.home-page .hero-learning-image {
+    display: block;
+    width: 135%;
+    max-width: 1000px;
+    height: auto;
+    object-fit: contain;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    transform: translateY(-15px);
+}
+
+
+@media (max-width: 760px) {
+    .home-page .hero-learning-image {
+        max-width: 520px;
+    }
+}
+
+/* SMOOTH HOME PAGE NAVIGATION */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.home-section,
+.home-hero,
+.home-cta {
+    scroll-margin-top: 90px;
+}
+
+/* ==========================================
+   EDUSWAP HOME PAGE - IMPROVED RESPONSIVENESS
+   Mobile | Tablet | Desktop
+========================================== */
+
+/* Prevent unwanted horizontal scrolling */
+.home-page {
+    overflow-x: hidden;
+}
+
+.home-page img {
+    max-width: 100%;
+}
+
+/* TABLET */
+@media (max-width: 1000px) {
+
+    .home-page .home-header {
+        padding: 14px 4%;
+    }
+
+    .home-page .home-nav {
+        gap: 15px;
+    }
+
+    .home-page .home-nav-links {
+        gap: 14px;
+    }
+
+    .home-page .home-nav-links a {
+        font-size: 13px;
+    }
+
+    .home-page .home-hero {
+        padding: 65px 5%;
+        gap: 25px;
+    }
+
+    .home-page .hero-learning-image {
+        width: 115%;
+        max-width: 650px;
+    }
+
+    .home-page .hero-highlights {
+        flex-wrap: wrap;
+        gap: 25px;
+    }
+}
+
+/* MOBILE AND SMALL TABLETS */
+@media (max-width: 760px) {
+
+    /* Navigation */
+    .home-page .home-header {
+        padding: 14px 5%;
+    }
+
+    .home-page .home-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .home-page .home-logo {
+        font-size: 22px;
+    }
+
+    .home-page .logo-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 19px;
+    }
+
+    .home-page .home-nav-actions {
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    .home-page .home-login {
+        font-size: 13px;
+    }
+
+    .home-page .home-signup {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .home-page .home-nav-links {
+        order: 3;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px 20px;
+        overflow: visible;
+        padding: 12px 0 5px;
+        border-top: 1px solid #e6d5b7;
+    }
+
+    .home-page .home-nav-links a {
+        font-size: 13px;
+        padding: 4px 0;
+    }
+
+    /* Hero section */
+    .home-page .home-hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 55px 6% 35px;
+        gap: 25px;
+        text-align: center;
+    }
+
+    .home-page .hero-content {
+        margin: auto;
+    }
+
+    .home-page .hero-content h1 {
+        font-size: clamp(34px, 8vw, 45px);
+        letter-spacing: -1px;
+    }
+
+    .home-page .hero-content > p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin: auto;
+    }
+
+    .home-page .hero-buttons {
+        justify-content: center;
+    }
+
+    .home-page .hero-highlights {
+        justify-content: center;
+        gap: 25px;
+        margin-top: 35px;
+    }
+
+    .home-page .hero-visual {
+        min-height: auto;
+        height: auto;
+        margin-top: 0;
+        overflow: hidden;
+    }
+
+    .home-page .hero-learning-image {
+        width: 100%;
+        max-width: 520px;
+        transform: none;
+    }
+
+    /* Content sections */
+    .home-page .home-section {
+        padding: 55px 6%;
+    }
+
+    .home-page .section-heading {
+        margin-bottom: 32px;
+    }
+
+    .home-page .about-content,
+    .home-page .steps-container,
+    .home-page .skills-grid,
+    .home-page .why-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .home-page .about-card,
+    .home-page .step-card,
+    .home-page .skill-card,
+    .home-page .why-card,
+    .home-page .testimonial-card {
+        padding: 22px 18px;
+    }
+
+    .home-page .testimonial-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-page .home-cta {
+        padding: 55px 6%;
+    }
+
+    /* Footer */
+    .home-page .home-footer {
+        padding: 45px 6% 20px;
+    }
+
+    .home-page .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px 20px;
+    }
+
+    .home-page .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+    }
+}
+
+/* SMALL MOBILE PHONES */
+@media (max-width: 520px) {
+
+    .home-page .home-nav {
+        gap: 10px;
+    }
+
+    .home-page .home-logo {
+        font-size: 20px;
+    }
+
+    .home-page .home-nav-actions {
+        gap: 9px;
+    }
+
+    .home-page .home-signup {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .home-page .home-nav-links {
+        gap: 10px 16px;
+    }
+
+    .home-page .home-nav-links a {
+        font-size: 12px;
+    }
+
+    .home-page .home-hero {
+        padding: 45px 5% 25px;
+    }
+
+    .home-page .hero-content h1 {
+        font-size: 34px;
+    }
+
+    .home-page .hero-tag {
+        font-size: 10px;
+    }
+
+    .home-page .hero-content > p {
+        font-size: 14px;
+    }
+
+    .home-page .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .home-page .primary-btn,
+    .home-page .secondary-btn {
+        text-align: center;
+        width: 100%;
+    }
+
+    .home-page .hero-highlights {
+        gap: 15px;
+        justify-content: space-around;
+    }
+
+    .home-page .hero-highlights strong {
+        font-size: 15px;
+    }
+
+    .home-page .hero-highlights span {
+        font-size: 10px;
+    }
+
+    .home-page .about-content,
+    .home-page .steps-container,
+    .home-page .skills-grid,
+    .home-page .why-grid,
+    .home-page .footer-content {
+        grid-template-columns: 1fr;
+    }
+
+    .home-page .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .home-page .home-section {
+        padding: 45px 5%;
+    }
+
+    .home-page .home-cta h2 {
+        font-size: 28px;
+    }
+
+    .home-page .footer-content {
+        gap: 28px;
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        scroll-behavior: auto !important;
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+
+
+
+
+

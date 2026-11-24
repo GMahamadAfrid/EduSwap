@@ -70,8 +70,14 @@ def login_required(route_function):
     return wrapper
 
 
+# PUBLIC HOME PAGE
+@app.route("/")
+def landing_page():
+    return render_template("home.html")
+
+
 # LOGIN
-@app.route("/", methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def home():
 
     if request.method == "POST":
@@ -391,4 +397,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

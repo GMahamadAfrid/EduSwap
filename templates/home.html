@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSwap | Share Skills, Grow Together</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="home-page">
+
+    <!-- NAVIGATION -->
+    <header class="home-header">
+        <nav class="home-nav">
+            <a href="#home" class="home-logo">
+                <span class="logo-icon">E</span>
+                EduSwap
+            </a>
+
+            <div class="home-nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">About Us</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#skills">Explore Skills</a>
+                <a href="#contact">Contact</a>
+            </div>
+
+            <div class="home-nav-actions">
+                <a href="{{ url_for('home') }}" class="home-login">Login</a>
+                <a href="{{ url_for('register') }}" class="home-signup">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="home-hero" id="home">
+
+            <div class="hero-content">
+                <span class="hero-tag">LEARN • TEACH • CONNECT</span>
+
+                <h1>
+                    Share Your Skills.<br>
+                    <span>Learn Something New.</span><br>
+                    Grow Together.
+                </h1>
+
+                <p>
+                    Connect with students and working professionals,
+                    exchange knowledge, and discover new opportunities
+                    through a community built on learning and sharing.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('register') }}" class="primary-btn">
+                        Get Started
+                    </a>
+
+                    <a href="#how-it-works" class="secondary-btn">
+                        Explore How It Works
+                    </a>
+                </div>
+
+                <div class="hero-highlights">
+                    <div>
+                        <strong>Learn</strong>
+                        <span>New skills</span>
+                    </div>
+
+                    <div>
+                        <strong>Teach</strong>
+                        <span>Your expertise</span>
+                    </div>
+
+                    <div>
+                        <strong>Grow</strong>
+                        <span>Together</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <img
+                    src="{{ url_for('static', filename='images/hero-learner.png') }}"
+                    alt="Students and professionals learning together"
+                    class="hero-learning-image"
+                >
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+        <section class="home-section about-section" id="about">
+
+            <div class="section-heading">
+                <span class="section-tag">ABOUT EDUSWAP</span>
+
+                <h2>Learning Becomes Better When We Learn Together</h2>
+
+                <p>
+                    EduSwap is a skill-exchange platform that connects
+                    students and working professionals who want to share
+                    their knowledge and learn from one another.
+                </p>
+            </div>
+
+            <div class="about-content">
+
+                <div class="about-card">
+                    <span class="about-icon">🎯</span>
+                    <h3>Our Mission</h3>
+                    <p>
+                        To make skill development more accessible by
+                        encouraging people to exchange knowledge,
+                        experience, and practical skills.
+                    </p>
+                </div>
+
+                <div class="about-card">
+                    <span class="about-icon">🌱</span>
+                    <h3>Our Vision</h3>
+                    <p>
+                        To build a collaborative learning community
+                        where everyone can become both a teacher
+                        and a learner.
+                    </p>
+                </div>
+
+                <div class="about-card">
+                    <span class="about-icon">💡</span>
+                    <h3>Our Approach</h3>
+                    <p>
+                        Connect people based on the skills they can
+                        teach and the skills they want to learn.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="home-section how-section" id="how-it-works">
+
+            <div class="section-heading">
+                <span class="section-tag">SIMPLE PROCESS</span>
+                <h2>How EduSwap Works</h2>
+                <p>Start your skill-exchange journey in three simple steps.</p>
+            </div>
+
+            <div class="steps-container">
+
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <div class="step-icon">👤</div>
+                    <h3>Create Your Profile</h3>
+                    <p>
+                        Sign up as a student or professional and tell
+                        the community about your skills and interests.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <div class="step-icon">🔍</div>
+                    <h3>Find Skill Partners</h3>
+                    <p>
+                        Explore people who can teach what you want
+                        to learn and discover opportunities to exchange skills.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <div class="step-icon">🚀</div>
+                    <h3>Exchange and Grow</h3>
+                    <p>
+                        Connect with your partner, arrange learning
+                        sessions, share knowledge, and earn credits.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SKILLS SECTION -->
+        <section class="home-section skills-section" id="skills">
+
+            <div class="section-heading">
+                <span class="section-tag">EXPLORE POSSIBILITIES</span>
+                <h2>Discover Skills Worth Sharing</h2>
+                <p>
+                    There is always something new to learn and
+                    something valuable you can teach.
+                </p>
+            </div>
+
+            <div class="skills-grid">
+
+                <div class="skill-card">
+                    <span>💻</span>
+                    <h3>Programming</h3>
+                    <p>Python, Java, C++, and more</p>
+                </div>
+
+                <div class="skill-card">
+                    <span>🌐</span>
+                    <h3>Web Development</h3>
+                    <p>HTML, CSS, JavaScript, Flask</p>
+                </div>
+
+                <div class="skill-card">
+                    <span>🎨</span>
+                    <h3>Graphic Design</h3>
+                    <p>UI/UX, illustration, and branding</p>
+                </div>
+
+                <div class="skill-card">
+                    <span>🗣️</span>
+                    <h3>Communication</h3>
+                    <p>Public speaking and presentation</p>
+                </div>
+
+                <div class="skill-card">
+                    <span>📈</span>
+                    <h3>Marketing</h3>
+                    <p>Digital marketing and strategy</p>
+                </div>
+
+                <div class="skill-card">
+                    <span>📊</span>
+                    <h3>Data Science</h3>
+                    <p>Analytics, SQL, and visualization</p>
+                </div>
+
+            </div>
+
+            <div class="skills-cta">
+                <a href="{{ url_for('register') }}" class="primary-btn">
+                    Start Exploring
+                </a>
+            </div>
+
+        </section>
+
+
+        <!-- WHY EDUSWAP -->
+        <section class="home-section why-section">
+
+            <div class="section-heading">
+                <span class="section-tag">WHY CHOOSE EDUSWAP?</span>
+                <h2>A Smarter Way to Learn and Share</h2>
+                <p>
+                    More than a learning platform, EduSwap is a
+                    community where knowledge creates opportunities.
+                </p>
+            </div>
+
+            <div class="why-grid">
+
+                <div class="why-card">
+                    <span>🔄</span>
+                    <h3>Skill Exchange</h3>
+                    <p>
+                        Exchange your knowledge with others instead
+                        of learning alone.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <span>🪙</span>
+                    <h3>Credit-Based Learning</h3>
+                    <p>
+                        Earn credits by teaching and use them to
+                        learn from other members.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <span>🤖</span>
+                    <h3>AI Recommendations</h3>
+                    <p>
+                        Discover potential learning partners through
+                        intelligent skill recommendations.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <span>👥</span>
+                    <h3>Community Learning</h3>
+                    <p>
+                        Connect with students and professionals
+                        from different backgrounds.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <span>📍</span>
+                    <h3>Flexible Learning</h3>
+                    <p>
+                        Find learning partners and arrange sessions
+                        that suit your availability.
+                    </p>
+                </div>
+
+                <div class="why-card">
+                    <span>📈</span>
+                    <h3>Track Your Growth</h3>
+                    <p>
+                        Follow your learning progress and celebrate
+                        your achievements.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- TESTIMONIALS -->
+        <section class="home-section testimonials-section">
+
+            <div class="section-heading">
+                <span class="section-tag">COMMUNITY</span>
+                <h2>Learning Is Better Together</h2>
+                <p>
+                    Imagine the possibilities when everyone shares
+                    what they know.
+                </p>
+            </div>
+
+            <div class="testimonial-grid">
+
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p>
+                        "I can share my programming knowledge while
+                        learning design from someone with a different
+                        background."
+                    </p>
+                    <strong>Student Community Member</strong>
+                    <span>Student</span>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p>
+                        "Sharing professional experience and learning
+                        new skills can create valuable connections."
+                    </p>
+                    <strong>Professional Community Member</strong>
+                    <span>Working Professional</span>
+                </div>
+
+            </div>
+
+            <p class="demo-note">
+                Illustrative examples, not verified member reviews.
+            </p>
+
+        </section>
+
+
+        <!-- FAQ -->
+        <section class="home-section faq-section">
+
+            <div class="section-heading">
+                <span class="section-tag">HAVE QUESTIONS?</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+
+            <div class="faq-list">
+
+                <details class="faq-item">
+                    <summary>What is EduSwap?</summary>
+                    <p>
+                        EduSwap is a skill-exchange platform where
+                        members can teach skills they know and learn
+                        skills they want to develop.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Who can join EduSwap?</summary>
+                    <p>
+                        Students and working professionals can both
+                        create accounts and participate in skill exchanges.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>How do credits work?</summary>
+                    <p>
+                        Members earn credits by teaching and spend
+                        credits when learning through completed sessions.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Can I teach and learn at the same time?</summary>
+                    <p>
+                        Yes. Members can list skills they want to teach
+                        as well as skills they want to learn.
+                    </p>
+                </details>
+
+            </div>
+        </section>
+
+
+        <!-- FINAL CTA -->
+        <section class="home-cta">
+
+            <span>YOUR LEARNING JOURNEY STARTS HERE</span>
+
+            <h2>Have a Skill? Share It. Want to Learn? Swap It.</h2>
+
+            <p>
+                Join a community where everyone has something valuable
+                to contribute.
+            </p>
+
+            <a href="{{ url_for('register') }}" class="cta-button">
+                Join EduSwap Today
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="home-footer" id="contact">
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+                <a href="#home" class="home-logo">
+                    <span class="logo-icon">E</span>
+                    EduSwap
+                </a>
+
+                <p>
+                    Share knowledge. Exchange skills.
+                    Grow together.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Quick Links</h3>
+                <a href="#about">About Us</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#skills">Explore Skills</a>
+            </div>
+
+            <div class="footer-links">
+                <h3>Get Started</h3>
+                <a href="{{ url_for('home') }}">Login</a>
+                <a href="{{ url_for('register') }}">Create Account</a>
+            </div>
+
+            <div class="footer-links">
+                <h3>Contact</h3>
+                <p>Have questions about EduSwap?</p>
+                <a href="mailto:contact@eduswap.example">
+                    Contact Our Team
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 EduSwap. All rights reserved.</p>
+            <p>Built for learners, teachers, and lifelong explorers.</p>
+        </div>
+
+    </footer>
+
+
+</body>
+</html>
