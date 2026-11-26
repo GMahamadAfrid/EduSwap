@@ -2573,11 +2573,13 @@ body:has(.login-container) {
     margin-bottom: 9px;
 }
 
-/* EMAIL AND PASSWORD */
+/* REGISTRATION FORM INPUT FIELDS */
 
 .form-content form input[type="email"],
 .form-content form input[type="password"],
-.form-content form input[type="text"] {
+.form-content form input[type="text"],
+.form-content form input[type="tel"],
+.form-content form #year {
     width: 100%;
     height: 53px;
     padding: 13px 16px;

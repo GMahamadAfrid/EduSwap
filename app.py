@@ -14,13 +14,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
 
-# Load private settings from .env
+# --------------------------------------------------
+# LOAD PRIVATE SETTINGS
+# --------------------------------------------------
+
 load_dotenv()
 
 app = Flask(__name__)
 
-# Flask configuration
 secret_key = os.getenv("SECRET_KEY")
+
 if not secret_key:
     raise RuntimeError("SECRET_KEY is missing from your .env file.")
 
@@ -28,7 +31,10 @@ app.secret_key = secret_key
 app.permanent_session_lifetime = timedelta(days=30)
 
 
-# MySQL configuration
+# --------------------------------------------------
+# MYSQL CONFIGURATION
+# --------------------------------------------------
+
 required_settings = [
     "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"
 ]
@@ -57,10 +63,15 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
-# Login protection for pages
+# --------------------------------------------------
+# LOGIN PROTECTION
+# --------------------------------------------------
+
 def login_required(route_function):
+
     @wraps(route_function)
     def wrapper(*args, **kwargs):
+
         if "user_id" not in session:
             flash("Please sign in to access that page.")
             return redirect(url_for("home"))
@@ -70,13 +81,19 @@ def login_required(route_function):
     return wrapper
 
 
+# --------------------------------------------------
 # PUBLIC HOME PAGE
+# --------------------------------------------------
+
 @app.route("/")
 def landing_page():
     return render_template("home.html")
 
 
+# --------------------------------------------------
 # LOGIN
+# --------------------------------------------------
+
 @app.route("/login", methods=["GET", "POST"])
 def home():
 
@@ -85,7 +102,6 @@ def home():
         login_id = request.form.get("login_id", "").strip()
         password = request.form.get("password", "")
 
-        # Check whether both fields are filled
         if not login_id:
             return render_template(
                 "login.html",
@@ -101,7 +117,9 @@ def home():
             )
 
         try:
+
             with db.engine.connect() as connection:
+
                 user = connection.execute(
                     text("""
                         SELECT user_id, full_name, email,
@@ -113,7 +131,6 @@ def home():
                     {"login_id": login_id}
                 ).mappings().first()
 
-            # Account does not exist
             if not user:
                 return render_template(
                     "login.html",
@@ -123,7 +140,6 @@ def home():
                     )
                 )
 
-            # Incorrect password
             if not check_password_hash(user["password_hash"], password):
                 return render_template(
                     "login.html",
@@ -131,9 +147,8 @@ def home():
                     password_error="Password is incorrect."
                 )
 
-            # Give the initial 5-credit bonus only once.
-            # Locking the user row prevents simultaneous logins
-            # from awarding the bonus twice.
+            # Award initial 5-credit bonus only once.
+
             with db.engine.begin() as connection:
 
                 connection.execute(
@@ -159,6 +174,7 @@ def home():
                 ).first()
 
                 if not existing_bonus:
+
                     connection.execute(
                         text("""
                             INSERT INTO credit_transactions
@@ -169,8 +185,8 @@ def home():
                         {"user_id": user["user_id"]}
                     )
 
-            # Start the user's Flask session
             session.clear()
+
             session["user_id"] = user["user_id"]
             session["full_name"] = user["full_name"]
             session["account_type"] = user["account_type"]
@@ -178,11 +194,12 @@ def home():
             if request.form.get("remember"):
                 session.permanent = True
 
-            # Redirect to dashboard after successful login
             return redirect(url_for("dashboard"))
 
         except SQLAlchemyError:
+
             app.logger.exception("Login database error")
+
             return render_template(
                 "login.html",
                 entered_login_id=login_id,
@@ -192,7 +209,10 @@ def home():
     return render_template("login.html")
 
 
+# --------------------------------------------------
 # REGISTRATION
+# --------------------------------------------------
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -205,7 +225,6 @@ def register():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        # Validate common fields
         if account_type not in ["student", "professional"]:
             flash("Please select a valid account type.")
             return redirect(url_for("register"))
@@ -224,7 +243,6 @@ def register():
             flash("Passwords do not match.")
             return redirect(url_for("register"))
 
-        # Default profile values
         student_id = None
         college = None
         department = None
@@ -236,6 +254,7 @@ def register():
         experience = None
 
         # Student details
+
         if account_type == "student":
 
             student_id = request.form.get("student_id", "").strip()
@@ -252,6 +271,7 @@ def register():
                 return redirect(url_for("register"))
 
         # Professional details
+
         else:
 
             job_title = request.form.get("job_title", "").strip()
@@ -280,8 +300,10 @@ def register():
 
             experience = experience_mapping[experience_option]
 
-        # Save user and profile in one database transaction
+        # Save user and profile together.
+
         try:
+
             with db.engine.begin() as connection:
 
                 existing_user = connection.execute(
@@ -295,7 +317,11 @@ def register():
                 ).first()
 
                 if existing_user:
-                    flash("This email address or mobile number is already registered.")
+
+                    flash(
+                        "This email address or mobile number is already registered."
+                    )
+
                     return redirect(url_for("register"))
 
                 password_hash = generate_password_hash(password)
@@ -353,48 +379,405 @@ def register():
             return redirect(url_for("home"))
 
         except IntegrityError:
-            flash("That email address or mobile number is already registered.")
+
+            flash(
+                "That email address or mobile number is already registered."
+            )
+
             return redirect(url_for("register"))
 
         except SQLAlchemyError:
+
             app.logger.exception("Registration database error")
-            flash("Registration failed because of a database error. Please try again.")
+
+            flash(
+                "Registration failed because of a database error. Please try again."
+            )
+
             return redirect(url_for("register"))
 
     return render_template("register.html")
 
 
+# --------------------------------------------------
 # DASHBOARD
+# --------------------------------------------------
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
+
     return render_template(
         "dashboard.html",
         full_name=session.get("full_name")
     )
 
 
-# PROFILE
-@app.route("/profile")
+# --------------------------------------------------
+# HELPER: CLEAN SKILL INPUT
+# --------------------------------------------------
+
+def parse_skills(raw_value):
+
+    skill_list = []
+    seen = set()
+
+    for item in raw_value.split(","):
+
+        skill = item.strip()
+
+        if not skill:
+            continue
+
+        if len(skill) > 100:
+            raise ValueError(
+                "Each skill must contain no more than 100 characters."
+            )
+
+        normalized = skill.casefold()
+
+        if normalized not in seen:
+            seen.add(normalized)
+            skill_list.append(skill)
+
+    return skill_list
+
+
+# --------------------------------------------------
+# PROFILE: DISPLAY AND SAVE
+# --------------------------------------------------
+
+@app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    return render_template("profile.html")
+
+    user_id = session["user_id"]
+
+    # SAVE PROFILE
+
+    if request.method == "POST":
+
+        teach_input = request.form.get("teach_skills", "")
+        learn_input = request.form.get("learn_skills", "")
+
+        available_days = request.form.get(
+            "available_days", ""
+        ).strip()
+
+        preferred_time = request.form.get(
+            "preferred_time", ""
+        ).strip()
+
+        learning_mode = request.form.get(
+            "learning_mode", ""
+        ).strip()
+
+        # Validate database field lengths.
+
+        if len(available_days) > 255:
+            flash(
+                "Available days must not exceed 255 characters.",
+                "error"
+            )
+            return redirect(url_for("profile"))
+
+        if len(preferred_time) > 100:
+            flash(
+                "Preferred time must not exceed 100 characters.",
+                "error"
+            )
+            return redirect(url_for("profile"))
+
+        valid_learning_modes = [
+            "",
+            "Online",
+            "Offline",
+            "Both",
+            "Both Online and Offline"
+        ]
+
+        if learning_mode not in valid_learning_modes:
+            flash("Please select a valid learning mode.", "error")
+            return redirect(url_for("profile"))
+
+        try:
+
+            teach_skills = parse_skills(teach_input)
+            learn_skills = parse_skills(learn_input)
+
+        except ValueError as error:
+
+            flash(str(error), "error")
+            return redirect(url_for("profile"))
+
+        # Save all profile changes in one transaction.
+
+        try:
+
+            with db.engine.begin() as connection:
+
+                # Check whether profile exists.
+
+                existing_profile = connection.execute(
+                    text("""
+                        SELECT profile_id
+                        FROM profiles
+                        WHERE user_id = :user_id
+                        FOR UPDATE
+                    """),
+                    {"user_id": user_id}
+                ).first()
+
+                if existing_profile:
+
+                    connection.execute(
+                        text("""
+                            UPDATE profiles
+                            SET available_days = :available_days,
+                                preferred_time = :preferred_time,
+                                learning_mode = :learning_mode
+                            WHERE user_id = :user_id
+                        """),
+                        {
+                            "available_days": available_days or None,
+                            "preferred_time": preferred_time or None,
+                            "learning_mode": learning_mode or None,
+                            "user_id": user_id
+                        }
+                    )
+
+                else:
+
+                    connection.execute(
+                        text("""
+                            INSERT INTO profiles
+                            (
+                                user_id,
+                                available_days,
+                                preferred_time,
+                                learning_mode
+                            )
+                            VALUES
+                            (
+                                :user_id,
+                                :available_days,
+                                :preferred_time,
+                                :learning_mode
+                            )
+                        """),
+                        {
+                            "user_id": user_id,
+                            "available_days": available_days or None,
+                            "preferred_time": preferred_time or None,
+                            "learning_mode": learning_mode or None
+                        }
+                    )
+
+                # Delete old skills.
+
+                connection.execute(
+                    text("""
+                        DELETE FROM skills
+                        WHERE user_id = :user_id
+                    """),
+                    {"user_id": user_id}
+                )
+
+                # Insert Teach skills.
+
+                for skill in teach_skills:
+
+                    connection.execute(
+                        text("""
+                            INSERT INTO skills
+                            (user_id, skill_name, skill_type)
+                            VALUES
+                            (:user_id, :skill_name, 'Teach')
+                        """),
+                        {
+                            "user_id": user_id,
+                            "skill_name": skill
+                        }
+                    )
+
+                # Insert Learn skills.
+
+                for skill in learn_skills:
+
+                    connection.execute(
+                        text("""
+                            INSERT INTO skills
+                            (user_id, skill_name, skill_type)
+                            VALUES
+                            (:user_id, :skill_name, 'Learn')
+                        """),
+                        {
+                            "user_id": user_id,
+                            "skill_name": skill
+                        }
+                    )
+
+            # This line runs only after the transaction commits.
+
+            flash(
+                "Profile saved successfully!",
+                "success"
+            )
+
+            return redirect(url_for("profile"))
+
+        except SQLAlchemyError:
+
+            app.logger.exception("Profile saving database error")
+
+            flash(
+                "Unable to save your profile. Please try again.",
+                "error"
+            )
+
+            return redirect(url_for("profile"))
+
+    # LOAD PROFILE
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            user = connection.execute(
+                text("""
+                    SELECT
+                        u.user_id,
+                        u.full_name,
+                        u.email,
+                        u.mobile,
+                        u.account_type,
+                        p.profile_photo,
+                        p.student_id,
+                        p.college_name,
+                        p.department,
+                        p.study_year,
+                        p.job_title,
+                        p.company,
+                        p.industry,
+                        p.experience_years,
+                        p.about_me,
+                        p.available_days,
+                        p.preferred_time,
+                        p.learning_mode
+                    FROM users u
+                    LEFT JOIN profiles p
+                        ON u.user_id = p.user_id
+                    WHERE u.user_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).mappings().first()
+
+            if not user:
+
+                flash("Profile not found.", "error")
+                return redirect(url_for("dashboard"))
+
+            # Fetch skills.
+
+            skills = connection.execute(
+                text("""
+                    SELECT
+                        skill_id,
+                        skill_name,
+                        skill_type,
+                        skill_level
+                    FROM skills
+                    WHERE user_id = :user_id
+                    ORDER BY skill_id
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+            # Calculate credit balance.
+
+            balance = connection.execute(
+                text("""
+                    SELECT COALESCE(
+                        SUM(
+                            CASE
+                                WHEN transaction_type IN
+                                    ('Bonus', 'Earned', 'Refund')
+                                    THEN credits
+                                WHEN transaction_type = 'Spent'
+                                    THEN -credits
+                                ELSE 0
+                            END
+                        ), 0
+                    ) AS balance
+                    FROM credit_transactions
+                    WHERE user_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).scalar()
+
+            # Fetch credit history.
+
+            transactions = connection.execute(
+                text("""
+                    SELECT
+                        transaction_type,
+                        credits,
+                        description,
+                        created_at
+                    FROM credit_transactions
+                    WHERE user_id = :user_id
+                    ORDER BY created_at DESC, transaction_id DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+        return render_template(
+            "profile.html",
+            user=user,
+            skills=skills,
+            balance=balance,
+            transactions=transactions
+        )
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error loading profile")
+
+        flash(
+            "Unable to load your profile. Please try again.",
+            "error"
+        )
+
+        return redirect(url_for("dashboard"))
 
 
+# --------------------------------------------------
 # MATCHES
+# --------------------------------------------------
+
 @app.route("/matches")
 @login_required
 def matches():
+
     return render_template("matches.html")
 
 
+# --------------------------------------------------
 # LOGOUT
+# --------------------------------------------------
+
 @app.route("/logout")
 def logout():
+
     session.clear()
     flash("You have been signed out.")
+
     return redirect(url_for("home"))
 
+
+# --------------------------------------------------
+# RUN FLASK APPLICATION
+# --------------------------------------------------
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
