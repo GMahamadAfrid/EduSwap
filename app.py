@@ -1,5 +1,6 @@
 
 import os
+import uuid
 from datetime import timedelta
 from functools import wraps
 
@@ -11,6 +12,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import URL, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
 
@@ -21,6 +23,21 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
+
+# --------------------------------------------------
+# PROFILE PHOTO UPLOAD SETTINGS
+# --------------------------------------------------
+
+app.config["UPLOAD_FOLDER"] = os.path.join(
+    app.static_folder, "uploads"
+)
+
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB
+
+ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+
+os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
 
 secret_key = os.getenv("SECRET_KEY")
 
@@ -61,6 +78,19 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
+
+# --------------------------------------------------
+# HELPER: VALIDATE PROFILE PHOTO
+# --------------------------------------------------
+
+def allowed_image_file(filename):
+
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_IMAGE_EXTENSIONS
+    )
 
 
 # --------------------------------------------------
@@ -510,17 +540,56 @@ def profile():
             flash(str(error), "error")
             return redirect(url_for("profile"))
 
+        # Handle profile photo upload.
+
+        photo_file = request.files.get("profile_photo")
+        photo_relative_path = None
+        photo_full_path = None
+
+        if photo_file and photo_file.filename:
+
+            if not allowed_image_file(photo_file.filename):
+                flash(
+                    "Please upload a PNG, JPG, JPEG, GIF, or WEBP image.",
+                    "error"
+                )
+                return redirect(url_for("profile"))
+
+            original_filename = secure_filename(photo_file.filename)
+
+            if not original_filename:
+                flash("Invalid image filename.", "error")
+                return redirect(url_for("profile"))
+
+            extension = os.path.splitext(original_filename)[1].lower()
+
+            new_filename = (
+                f"user_{user_id}_{uuid.uuid4().hex}{extension}"
+            )
+
+            photo_full_path = os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                new_filename
+            )
+
+            photo_relative_path = f"uploads/{new_filename}"
+
         # Save all profile changes in one transaction.
 
         try:
 
+            # Save the image file, if one was selected.
+
+            if photo_full_path:
+                photo_file.save(photo_full_path)
+
             with db.engine.begin() as connection:
 
-                # Check whether profile exists.
+                # Check whether profile exists and retrieve old photo path.
 
                 existing_profile = connection.execute(
                     text("""
-                        SELECT profile_id
+                        SELECT profile_id, profile_photo
                         FROM profiles
                         WHERE user_id = :user_id
                         FOR UPDATE
@@ -530,23 +599,32 @@ def profile():
 
                 if existing_profile:
 
+                    # Update existing profile.
+                    # Preserve the old photo if no new photo was selected.
+
                     connection.execute(
                         text("""
                             UPDATE profiles
                             SET available_days = :available_days,
                                 preferred_time = :preferred_time,
-                                learning_mode = :learning_mode
+                                learning_mode = :learning_mode,
+                                profile_photo = COALESCE(
+                                    :profile_photo, profile_photo
+                                )
                             WHERE user_id = :user_id
                         """),
                         {
                             "available_days": available_days or None,
                             "preferred_time": preferred_time or None,
                             "learning_mode": learning_mode or None,
+                            "profile_photo": photo_relative_path,
                             "user_id": user_id
                         }
                     )
 
                 else:
+
+                    # Create profile if it does not exist.
 
                     connection.execute(
                         text("""
@@ -555,21 +633,24 @@ def profile():
                                 user_id,
                                 available_days,
                                 preferred_time,
-                                learning_mode
+                                learning_mode,
+                                profile_photo
                             )
                             VALUES
                             (
                                 :user_id,
                                 :available_days,
                                 :preferred_time,
-                                :learning_mode
+                                :learning_mode,
+                                :profile_photo
                             )
                         """),
                         {
                             "user_id": user_id,
                             "available_days": available_days or None,
                             "preferred_time": preferred_time or None,
-                            "learning_mode": learning_mode or None
+                            "learning_mode": learning_mode or None,
+                            "profile_photo": photo_relative_path
                         }
                     )
 
@@ -617,7 +698,7 @@ def profile():
                         }
                     )
 
-            # This line runs only after the transaction commits.
+            # Database transaction committed successfully.
 
             flash(
                 "Profile saved successfully!",
@@ -626,9 +707,20 @@ def profile():
 
             return redirect(url_for("profile"))
 
-        except SQLAlchemyError:
+        except Exception:
 
-            app.logger.exception("Profile saving database error")
+            app.logger.exception("Profile saving error")
+
+            # Remove newly uploaded file if saving failed.
+
+            if photo_full_path and os.path.exists(photo_full_path):
+
+                try:
+                    os.remove(photo_full_path)
+                except OSError:
+                    app.logger.exception(
+                        "Could not remove failed profile photo upload"
+                    )
 
             flash(
                 "Unable to save your profile. Please try again.",
@@ -749,6 +841,24 @@ def profile():
         )
 
         return redirect(url_for("dashboard"))
+
+
+# --------------------------------------------------
+# HANDLE FILE TOO LARGE ERROR
+# --------------------------------------------------
+
+@app.errorhandler(413)
+def file_too_large(error):
+
+    flash(
+        "Your image is too large. Please choose an image smaller than 2 MB.",
+        "error"
+    )
+
+    if "user_id" in session:
+        return redirect(url_for("profile"))
+
+    return redirect(url_for("home"))
 
 
 # --------------------------------------------------

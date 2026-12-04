@@ -4321,6 +4321,26 @@ html {
     }
 }
 
+/* =====================================
+   EDUSWAP PROFILE PHOTO
+===================================== */
+
+.profile-page .profile-photo {
+    display: block;
+    width: 150px;
+    height: 150px;
+    margin: 15px auto;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #E6A642;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+}
+
+.profile-page input[type="file"] {
+    color: #FFF8E8;
+    cursor: pointer;
+}
+
 
 
 

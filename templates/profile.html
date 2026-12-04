@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile | EduSwap</title>
 
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
     <style>
         * {
             margin: 0;
@@ -92,19 +95,27 @@
         }
 
         .profile-photo {
+            display: block;
             width: 110px;
             height: 110px;
             border-radius: 50%;
             object-fit: cover;
             background: #e9e8df;
             border: 4px solid #e5b65b;
+            margin: auto;
         }
 
         .photo-area input {
             display: block;
-            width: 145px;
-            margin-top: 10px;
+            width: 180px;
+            margin: 12px auto 0;
             font-size: 11px;
+        }
+
+        .photo-help {
+            font-size: 12px;
+            color: #777;
+            margin-top: 7px;
         }
 
         .profile-info h2 {
@@ -245,8 +256,6 @@
             font-size: 14px;
         }
 
-        /* BUTTONS AND FLASH MESSAGE */
-
         .buttons {
             display: flex;
             justify-content: flex-end;
@@ -322,6 +331,79 @@
             color: white;
         }
 
+        /* CROP MODAL */
+
+        .crop-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .crop-modal.active {
+            display: flex;
+        }
+
+        .crop-container {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        .crop-container h2 {
+            color: #34483c;
+            margin-bottom: 8px;
+            font-size: 21px;
+        }
+
+        .crop-container p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .crop-image-container {
+            width: 100%;
+            height: 330px;
+            background: #eee;
+        }
+
+        #cropImage {
+            display: block;
+            max-width: 100%;
+        }
+
+        .cropper-view-box,
+        .cropper-face {
+            border-radius: 50%;
+        }
+
+        .crop-controls {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .crop-cancel {
+            background: #e8e6dd;
+            color: #34483c;
+        }
+
+        .crop-save {
+            background: #34483c;
+            color: white;
+        }
+
         @media(max-width: 650px) {
             .form-grid {
                 grid-template-columns: 1fr;
@@ -341,6 +423,10 @@
 
             .credit-table {
                 font-size: 12px;
+            }
+
+            .crop-image-container {
+                height: 280px;
             }
         }
     </style>
@@ -366,7 +452,9 @@
         <p>Share your skills, learn from others and grow together.</p>
     </div>
 
-    <form id="profileForm" method="POST" action="{{ url_for('profile') }}">
+    <form id="profileForm" method="POST"
+          action="{{ url_for('profile') }}"
+          enctype="multipart/form-data">
 
         <div class="profile-card">
 
@@ -383,24 +471,25 @@
                     <input
                         type="file"
                         id="photoInput"
-                        accept="image/*"
-                        onchange="previewPhoto(event)">
+                        name="profile_photo"
+                        accept="image/png, image/jpeg, image/gif, image/webp">
+
+                    <p class="photo-help">
+                        Choose a photo to crop it into a circle.
+                    </p>
 
                 </div>
 
                 <div class="profile-info">
-
                     <h2>{{ user.full_name }}</h2>
                     <p>{{ user.account_type }}</p>
                     <p>{{ user.email }}</p>
                     <p>Welcome to your EduSwap learning community!</p>
-
                 </div>
 
             </div>
 
             <div class="credit-card">
-
                 <div>
                     <h3>My EduSwap Credits</h3>
                     <div class="credit-number">
@@ -408,9 +497,7 @@
                     </div>
                     <p>Your current credit balance</p>
                 </div>
-
                 <div class="credit-icon">🪙</div>
-
             </div>
 
         </div>
@@ -418,11 +505,9 @@
         <!-- PERSONAL INFORMATION -->
 
         <div class="section">
-
             <h2>Personal Information</h2>
 
             <div class="form-grid">
-
                 <div class="form-group">
                     <label>Full Name</label>
                     <input type="text" value="{{ user.full_name or '' }}" readonly>
@@ -442,21 +527,16 @@
                     <label>Account Type</label>
                     <input type="text" value="{{ user.account_type or '' }}" readonly>
                 </div>
-
             </div>
-
         </div>
 
         <!-- STUDENT DETAILS -->
 
         {% if user.account_type == 'Student' %}
-
         <div class="section">
-
             <h2>Student Information</h2>
 
             <div class="form-grid">
-
                 <div class="form-group">
                     <label>Student ID</label>
                     <input type="text" value="{{ user.student_id or '' }}" readonly>
@@ -476,23 +556,17 @@
                     <label>Year of Study</label>
                     <input type="text" value="{{ user.study_year or '' }}" readonly>
                 </div>
-
             </div>
-
         </div>
-
         {% endif %}
 
         <!-- PROFESSIONAL DETAILS -->
 
         {% if user.account_type == 'Professional' %}
-
         <div class="section">
-
             <h2>Professional Information</h2>
 
             <div class="form-grid">
-
                 <div class="form-group">
                     <label>Job Title</label>
                     <input type="text" value="{{ user.job_title or '' }}" readonly>
@@ -515,75 +589,54 @@
                         value="{% if user.experience_years is not none %}{{ user.experience_years }} years{% else %}Not provided{% endif %}"
                         readonly>
                 </div>
-
             </div>
-
         </div>
-
         {% endif %}
 
         <!-- MY SKILLS -->
 
         <div class="section">
-
             <h2>My Skills</h2>
 
             <div class="form-grid">
-
                 <div class="form-group">
-
                     <label>Skills I Can Teach</label>
-
-                    <textarea
-                        name="teach_skills"
+                    <textarea name="teach_skills"
                         placeholder="Example: Python, Java, HTML, Graphic Design">{% for skill in skills if skill.skill_type == 'Teach' %}{{ skill.skill_name }}{% if not loop.last %}, {% endif %}{% endfor %}</textarea>
 
                     <p class="skills-note">
                         Enter the skills you can teach other members, separated by commas.
                     </p>
-
                 </div>
 
                 <div class="form-group">
-
                     <label>Skills I Want to Learn</label>
-
-                    <textarea
-                        name="learn_skills"
+                    <textarea name="learn_skills"
                         placeholder="Example: Machine Learning, UI/UX, Java">{% for skill in skills if skill.skill_type == 'Learn' %}{{ skill.skill_name }}{% if not loop.last %}, {% endif %}{% endfor %}</textarea>
 
                     <p class="skills-note">
                         Enter the skills you want to learn from others, separated by commas.
                     </p>
-
                 </div>
-
             </div>
-
         </div>
 
         <!-- LEARNING AVAILABILITY -->
 
         <div class="section">
-
             <h2>Learning Availability</h2>
 
             <div class="form-grid">
-
                 <div class="form-group">
                     <label>Available Days</label>
-                    <input
-                        type="text"
-                        name="available_days"
+                    <input type="text" name="available_days"
                         value="{{ user.available_days or '' }}"
                         placeholder="Example: Monday, Wednesday, Saturday">
                 </div>
 
                 <div class="form-group">
                     <label>Preferred Time</label>
-                    <input
-                        type="text"
-                        name="preferred_time"
+                    <input type="text" name="preferred_time"
                         value="{{ user.preferred_time or '' }}"
                         placeholder="Example: 5 PM - 7 PM">
                 </div>
@@ -610,19 +663,15 @@
                         </option>
                     </select>
                 </div>
-
             </div>
-
         </div>
 
         <!-- CREDIT HISTORY -->
 
         <div class="section">
-
             <h2>Credit Transaction History</h2>
 
             <table class="credit-table">
-
                 <thead>
                     <tr>
                         <th>Activity</th>
@@ -632,9 +681,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for transaction in transactions %}
-
                     <tr>
                         <td>
                             {{ transaction.description or transaction.transaction_type }}
@@ -653,27 +700,19 @@
                             {{ transaction.credits }}
                         </td>
                     </tr>
-
                     {% else %}
-
                     <tr>
                         <td colspan="3">No credit transactions yet.</td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
 
         <!-- RATINGS -->
 
         <div class="section">
-
             <h2>Ratings and Feedback</h2>
-
             <div class="rating">★★★★★</div>
 
             <p>
@@ -684,13 +723,11 @@
                 <strong>Feedback from other members</strong>
                 <p>Your reviews will appear here after completed sessions.</p>
             </div>
-
         </div>
 
-        <!-- FLASH MESSAGE AND BUTTONS -->
+        <!-- FLASH MESSAGES -->
 
         <div class="flash-container">
-
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
                     <div class="flash-message flash-{{ category }}">
@@ -698,47 +735,211 @@
                     </div>
                 {% endfor %}
             {% endwith %}
-
         </div>
 
-        <div class="buttons">
+        <!-- FORM BUTTONS -->
 
-            <button
-                type="button"
-                class="edit-btn"
-                onclick="enableEditing()">
+        <div class="buttons">
+            <button type="button" class="edit-btn"
+                    onclick="enableEditing()">
                 Edit Profile
             </button>
 
             <button type="submit" class="save-btn">
                 Save Profile
             </button>
-
         </div>
 
     </form>
 
 </div>
 
+<!-- IMAGE CROP MODAL -->
+
+<div class="crop-modal" id="cropModal">
+    <div class="crop-container">
+
+        <h2>Crop Your Profile Photo</h2>
+        <p>Move the image and zoom to select the area you want.</p>
+
+        <div class="crop-image-container">
+            <img id="cropImage" alt="Image to crop">
+        </div>
+
+        <div class="crop-controls">
+            <button type="button" class="crop-cancel"
+                    id="cancelCrop">
+                Cancel
+            </button>
+
+            <button type="button" class="crop-save"
+                    id="applyCrop">
+                Crop & Save
+            </button>
+        </div>
+
+    </div>
+</div>
+
 <footer>
     © 2026 EduSwap | Learn More. Share More. Grow Together.
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
 <script>
+    // PROFILE PHOTO CROPPING
 
-    function previewPhoto(event) {
+    const photoInput = document.getElementById("photoInput");
+    const cropModal = document.getElementById("cropModal");
+    const cropImage = document.getElementById("cropImage");
+    const profilePreview = document.getElementById("profilePreview");
+    const applyCropButton = document.getElementById("applyCrop");
+    const cancelCropButton = document.getElementById("cancelCrop");
 
+    let cropper = null;
+    let currentImageURL = null;
+    let previousPhotoURL = null;
+
+    photoInput.addEventListener("change", function(event) {
         const file = event.target.files[0];
 
-        if (file) {
-            document.getElementById("profilePreview").src =
-                URL.createObjectURL(file);
+        if (!file) {
+            return;
         }
 
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, PNG, GIF or WEBP image.");
+            photoInput.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert("Please select an image smaller than 2 MB.");
+            photoInput.value = "";
+            return;
+        }
+
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+
+        if (currentImageURL) {
+            URL.revokeObjectURL(currentImageURL);
+        }
+
+        currentImageURL = URL.createObjectURL(file);
+        cropImage.src = currentImageURL;
+
+        cropModal.classList.add("active");
+
+        cropImage.onload = function() {
+            cropper = new Cropper(cropImage, {
+                aspectRatio: 1,
+                viewMode: 1,
+                dragMode: "move",
+                autoCropArea: 0.85,
+                responsive: true,
+                background: false,
+                guides: true,
+                center: true,
+                movable: true,
+                zoomable: true,
+                rotatable: false,
+                scalable: false,
+                cropBoxMovable: false,
+                cropBoxResizable: false
+            });
+        };
+    });
+
+
+    // APPLY THE CROP
+
+    applyCropButton.addEventListener("click", function() {
+        if (!cropper) {
+            alert("Please wait for the image to load.");
+            return;
+        }
+
+        const canvas = cropper.getCroppedCanvas({
+            width: 512,
+            height: 512,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: "high"
+        });
+
+        if (!canvas) {
+            alert("Unable to crop this image. Please try another photo.");
+            return;
+        }
+
+        canvas.toBlob(function(blob) {
+            if (!blob) {
+                alert("Could not process the cropped image.");
+                return;
+            }
+
+            const croppedFile = new File(
+                [blob],
+                "profile-photo.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(croppedFile);
+
+            photoInput.files = dataTransfer.files;
+
+            if (previousPhotoURL) {
+                URL.revokeObjectURL(previousPhotoURL);
+            }
+
+            previousPhotoURL = URL.createObjectURL(blob);
+            profilePreview.src = previousPhotoURL;
+
+            closeCropModal();
+
+        }, "image/jpeg", 0.90);
+    });
+
+
+    // CANCEL CROPPING
+
+    cancelCropButton.addEventListener("click", function() {
+        photoInput.value = "";
+        closeCropModal();
+    });
+
+
+    // CLOSE CROP MODAL
+
+    function closeCropModal() {
+        cropModal.classList.remove("active");
+
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+
+        if (currentImageURL) {
+            URL.revokeObjectURL(currentImageURL);
+            currentImageURL = null;
+        }
     }
 
-    function enableEditing() {
 
+    // ENABLE EDITING
+
+    function enableEditing() {
         const editableFields = document.querySelectorAll(
             '[name="teach_skills"], ' +
             '[name="learn_skills"], ' +
@@ -747,36 +948,82 @@
             '[name="learning_mode"]'
         );
 
-        editableFields.forEach(field => {
+        editableFields.forEach(function(field) {
             field.disabled = false;
         });
 
         alert("You can now edit your skills and learning availability.");
-
     }
 
-    // Automatically hide flash messages after 3 seconds
 
-    document.addEventListener("DOMContentLoaded", function () {
+    // SCROLL POSITION FIX
 
+    (function() {
+        const storageKey = "eduswapProfileScrollPosition";
+
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+
+        const profileForm = document.getElementById("profileForm");
+
+        if (profileForm) {
+            profileForm.addEventListener("submit", function() {
+                sessionStorage.setItem(
+                    storageKey,
+                    String(window.scrollY)
+                );
+            });
+        }
+
+        function restoreScrollPosition() {
+            const savedPosition = sessionStorage.getItem(storageKey);
+
+            if (savedPosition === null) {
+                return;
+            }
+
+            const position = Number(savedPosition);
+
+            if (!Number.isFinite(position)) {
+                sessionStorage.removeItem(storageKey);
+                return;
+            }
+
+            requestAnimationFrame(function() {
+                window.scrollTo(0, position);
+
+                requestAnimationFrame(function() {
+                    window.scrollTo(0, position);
+                    sessionStorage.removeItem(storageKey);
+                });
+            });
+        }
+
+        window.addEventListener("load", restoreScrollPosition);
+        window.addEventListener("pageshow", restoreScrollPosition);
+
+        if (document.readyState === "complete") {
+            restoreScrollPosition();
+        }
+    })();
+
+
+    // AUTO-HIDE FLASH MESSAGES
+
+    document.addEventListener("DOMContentLoaded", function() {
         const messages = document.querySelectorAll(".flash-message");
 
-        messages.forEach(function (message) {
-
-            setTimeout(function () {
-
+        messages.forEach(function(message) {
+            setTimeout(function() {
                 message.style.opacity = "0";
 
-                setTimeout(function () {
+                setTimeout(function() {
                     message.remove();
                 }, 500);
-
             }, 3000);
-
         });
-
     });
-
 </script>
 
 </body>
