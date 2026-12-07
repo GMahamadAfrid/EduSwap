@@ -21,7 +21,8 @@ body,
 
 body {
   background: #080612;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 @theme inline {

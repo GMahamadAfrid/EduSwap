@@ -4341,9 +4341,284 @@ html {
     cursor: pointer;
 }
 
+/* =========================================
+   EDUSWAP - AEROSHARDS FULL PAGE BACKGROUND
+   ========================================= */
 
+/* Keep the animation fixed behind the entire page */
+body.home-page {
+    position: relative !important;
+    isolation: isolate;
+    background: #080612 !important;
+}
 
+/* Animation layer */
+body.home-page #aero-shards-root {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
+}
 
+/* Make the home page sections transparent */
+body.home-page .home-header,
+body.home-page .home-hero,
+body.home-page .home-section,
+body.home-page .how-section,
+body.home-page .why-section,
+body.home-page .faq-section,
+body.home-page .home-cta,
+body.home-page .home-footer {
+    background: transparent !important;
+}
 
+/* Keep content above the animation */
+body.home-page > header,
+body.home-page > main,
+body.home-page > footer {
+    position: relative;
+    z-index: 1;
+}
 
+/* Preserve readable cards */
+body.home-page .about-card,
+body.home-page .step-card,
+body.home-page .skill-card,
+body.home-page .why-card,
+body.home-page .testimonial-card,
+body.home-page .faq-item,
+body.home-page .floating-card {
+    background: rgba(255, 249, 237, 0.92) !important;
+}
+
+/* Preserve the dark hero and footer appearance */
+body.home-page .hero-content,
+body.home-page .hero-visual {
+    position: relative;
+    z-index: 1;
+}
+
+/* Keep navigation readable */
+body.home-page .home-header {
+    background: rgba(250, 240, 222, 0.92) !important;
+}
+
+/* Keep CTA and footer readable while showing animation */
+body.home-page .home-cta {
+    background: rgba(24, 51, 38, 0.88) !important;
+}
+
+body.home-page .home-footer {
+    background: rgba(16, 39, 28, 0.92) !important;
+}
+
+/* ==========================================
+   EDUSWAP - DARK PURPLE AEROSHARDS THEME
+   Matching the supplied reference screenshot
+========================================== */
+
+body.home-page {
+    background: #080612 !important;
+    color: #f5f0ff !important;
+}
+
+/* Keep AeroShards visible behind the whole page */
+body.home-page #aero-shards-root {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Keep all page content above the animation */
+body.home-page > header,
+body.home-page > main,
+body.home-page > footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Navigation */
+body.home-page .home-header {
+    background: rgba(8, 6, 18, 0.82) !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body.home-page .home-logo,
+body.home-page .home-nav-links a,
+body.home-page .home-login {
+    color: #eee8ff !important;
+}
+
+body.home-page .logo-icon {
+    background: #8954ed !important;
+    color: white !important;
+}
+
+body.home-page .home-signup,
+body.home-page .primary-btn {
+    background: #8954ed !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px;
+}
+
+body.home-page .home-signup:hover,
+body.home-page .primary-btn:hover {
+    background: #a477ff !important;
+}
+
+/* Hero background */
+body.home-page .home-hero {
+    background: transparent !important;
+    min-height: 700px;
+    grid-template-columns: 1fr;
+    padding: 85px 8% !important;
+}
+
+/* Hide the illustration to match the reference layout */
+body.home-page .hero-visual {
+    display: none !important;
+}
+
+body.home-page .hero-content {
+    max-width: 850px;
+}
+
+body.home-page .hero-tag {
+    background: transparent !important;
+    color: #c5a5ff !important;
+    letter-spacing: 3px;
+}
+
+body.home-page .hero-content h1 {
+    color: #f5f0ff !important;
+    font-size: clamp(42px, 5.2vw, 80px);
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -2px;
+}
+
+body.home-page .hero-content h1 span {
+    color: #b78aff !important;
+}
+
+body.home-page .hero-content > p {
+    color: #d0c9df !important;
+    font-size: 17px;
+    max-width: 720px;
+}
+
+body.home-page .secondary-btn {
+    background: transparent !important;
+    color: #eee8ff !important;
+    border: 1px solid #8061ad !important;
+}
+
+body.home-page .secondary-btn:hover {
+    background: rgba(137, 84, 237, 0.2) !important;
+}
+
+/* All content sections */
+body.home-page .home-section {
+    background: rgba(8, 6, 18, 0.58) !important;
+}
+
+body.home-page .how-section,
+body.home-page .why-section,
+body.home-page .faq-section {
+    background: rgba(15, 10, 30, 0.72) !important;
+}
+
+body.home-page .section-heading h2,
+body.home-page .about-card h3,
+body.home-page .step-card h3,
+body.home-page .skill-card h3,
+body.home-page .why-card h3,
+body.home-page .faq-item summary {
+    color: #eee5ff !important;
+}
+
+body.home-page .section-heading p,
+body.home-page .about-card p,
+body.home-page .step-card p,
+body.home-page .skill-card p,
+body.home-page .why-card p,
+body.home-page .faq-item p {
+    color: #c5bdd5 !important;
+}
+
+body.home-page .section-tag {
+    background: rgba(137, 84, 237, 0.18) !important;
+    color: #c5a5ff !important;
+}
+
+/* Dark glass cards */
+body.home-page .about-card,
+body.home-page .step-card,
+body.home-page .skill-card,
+body.home-page .why-card,
+body.home-page .testimonial-card,
+body.home-page .faq-item {
+    background: rgba(30, 22, 49, 0.86) !important;
+    border: 1px solid rgba(174, 133, 255, 0.22) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+body.home-page .step-number {
+    color: rgba(183, 138, 255, 0.25) !important;
+}
+
+body.home-page .step-icon {
+    background: rgba(137, 84, 237, 0.2) !important;
+}
+
+body.home-page .testimonial-stars {
+    color: #b78aff !important;
+}
+
+body.home-page .testimonial-card strong {
+    color: #d4bdff !important;
+}
+
+body.home-page .testimonial-card > span,
+body.home-page .demo-note {
+    color: #aaa0bd !important;
+}
+
+/* Final call to action and footer */
+body.home-page .home-cta {
+    background: rgba(31, 17, 55, 0.9) !important;
+    color: #f5f0ff !important;
+}
+
+body.home-page .home-cta p {
+    color: #d0c9df !important;
+}
+
+body.home-page .home-cta > span {
+    color: #c5a5ff !important;
+}
+
+body.home-page .cta-button {
+    background: #8954ed !important;
+    color: white !important;
+}
+
+body.home-page .home-footer {
+    background: rgba(8, 6, 18, 0.96) !important;
+}
+
+body.home-page .footer-brand p,
+body.home-page .footer-links p,
+body.home-page .footer-links a {
+    color: #c5bdd5 !important;
+}
+
+body.home-page .footer-links h3 {
+    color: #c5a5ff !important;
+}
 

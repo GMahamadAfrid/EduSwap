@@ -4,48 +4,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduSwap | Student Login</title>
+    <title>EduSwap | Login</title>
 
     <link rel="stylesheet"
     href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Actual AeroShards stylesheet -->
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #080612;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Actual animated AeroShards background */
+        #aero-shards-root {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main page */
+        .aero-login-page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 20px 40px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        /* EduSwap logo */
+        .login-brand {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #fff;
+            text-decoration: none;
+            z-index: 2;
+        }
+
+        .login-brand span {
+            color: #b58aff;
+        }
+
+        /* Centered login card */
+        .form-section {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 490px;
+            margin: 0 auto;
+            padding: 42px;
+            border: 1px solid rgba(208, 185, 255, .2);
+            border-radius: 24px;
+            background: rgba(27, 19, 48, .76);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+        }
+
+        .form-content h2 {
+            font-size: 30px;
+            margin: 0 0 10px;
+            letter-spacing: 1px;
+            color: #c6a9ff;
+        }
+
+        .subtitle {
+            color: #bdb3ce;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .form-content form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-content form > label {
+            color: #e9e1f7;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 15px 0 9px;
+        }
+
+        .form-content input[type="text"],
+        .form-content input[type="password"] {
+            width: 100%;
+            height: 49px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .07);
+            color: white;
+            padding: 0 14px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-content input:focus {
+            border-color: #ad82ff;
+            box-shadow: 0 0 0 3px rgba(173, 130, 255, .13);
+        }
+
+        .form-content input::placeholder {
+            color: #9288a5;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 50px !important;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: #c7b0f5;
+            cursor: pointer;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+            font-size: 13px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c9c0d8;
+            cursor: pointer;
+        }
+
+        .remember input {
+            accent-color: #a879ff;
+        }
+
+        .forgot,
+        .register-text a {
+            color: #c19aff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .forgot:hover,
+        .register-text a:hover {
+            color: #e0ceff;
+        }
+
+        .login-btn {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(110deg, #8150d6, #b16af5);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .25s;
+            box-shadow: 0 8px 25px rgba(133, 75, 220, .25);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(133, 75, 220, .4);
+        }
+
+        .register-text {
+            margin: 27px 0 0;
+            color: #bdb3ce;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .field-error,
+        .database-error {
+            color: #ff9ba8;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .database-error {
+            padding: 11px;
+            border-radius: 8px;
+            background: rgba(255, 70, 100, .1);
+            border: 1px solid rgba(255, 100, 120, .25);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 500px) {
+            .aero-login-page {
+                padding: 100px 16px 30px;
+            }
+
+            .form-section {
+                padding: 28px 22px;
+            }
+
+            .form-content h2 {
+                font-size: 25px;
+            }
+
+            .login-brand {
+                font-size: 27px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .login-btn {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="login-container">
+    <!-- Actual AeroShards animation -->
+    <div id="aero-shards-root" aria-hidden="true"></div>
 
-        <!-- Left Side -->
-        <div class="welcome-section">
+    <main class="aero-login-page">
 
-            <div class="logo">EduSwap.</div>
+        <!-- EduSwap Logo -->
+        <a href="{{ url_for('landing_page') }}" class="login-brand">
+            Edu<span>Swap.</span>
+        </a>
 
-            <div class="welcome-content">
-                <h1>YOUR NEXT<br>
-                    LEARNING JOURNEY<br>
-                    STARTS HERE!
-                </h1>
-
-                <p>
-                    Share your knowledge, learn new skills,
-                    and connect with students who inspire you.
-                    At EduSwap, every skill has value.
-                </p>
-
-                <p class="tagline">
-                    Learn Together. Grow Together.
-                </p>
-
-                <img
-                    src="{{ url_for('static', filename='images/eduswap-online-learning.png') }}"
-                    alt="Students teaching and learning online"
-                    class="study-partners"
-                >
-            </div>
-
-        </div>
-
-        <!-- Right Side -->
-        <div class="form-section">
+        <!-- Centered Login Form -->
+        <section class="form-section">
 
             <div class="form-content">
 
@@ -57,7 +283,6 @@
 
                 <form method="POST" action="{{ url_for('home') }}">
 
-                    <!-- Email or Mobile Number -->
                     <label for="login_id">
                         Email or Mobile Number
                     </label>
@@ -72,15 +297,12 @@
                         required
                     >
 
-                    <!-- Email / Mobile Error -->
                     <div
                         id="login-id-error"
                         class="field-error {% if not login_id_error %}hidden{% endif %}"
                         role="alert"
                     >{{ login_id_error|default('') }}</div>
 
-
-                    <!-- Password -->
                     <label for="password">Password</label>
 
                     <div class="password-wrapper">
@@ -101,8 +323,8 @@
                             aria-label="Show password"
                             title="Show password"
                         >
-
-                            <svg id="eyeIcon"
+                            <svg
+                                id="eyeIcon"
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="21"
                                 height="21"
@@ -111,34 +333,26 @@
                                 stroke="currentColor"
                                 stroke-width="2"
                                 stroke-linecap="round"
-                                stroke-linejoin="round">
-
-                                <path d="M2 12s3.5-7 10-7
-                                10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-
+                                stroke-linejoin="round"
+                            >
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
                                 <circle cx="12" cy="12" r="3"/>
-
                             </svg>
-
                         </button>
 
                     </div>
 
-                    <!-- Password Error -->
                     <div
                         id="password-error"
                         class="field-error {% if not password_error %}hidden{% endif %}"
                         role="alert"
                     >{{ password_error|default('') }}</div>
 
-
-                    <!-- Database Error -->
                     {% if database_error %}
                         <div class="database-error" id="database-error" role="alert">
                             {{ database_error }}
                         </div>
                     {% endif %}
-
 
                     <div class="form-options">
 
@@ -161,19 +375,16 @@
 
                 <p class="register-text">
                     Don't have an account?
-                    <a href="{{ url_for('register') }}">
-                        Sign up
-                    </a>
+                    <a href="{{ url_for('register') }}">Sign up</a>
                 </p>
 
             </div>
 
-        </div>
+        </section>
 
-    </div>
+    </main>
 
-
-    <!-- Error Messages: Disappear After 30 Seconds -->
+    <!-- Error messages and password visibility -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
@@ -196,11 +407,8 @@
             });
 
         });
-    </script>
 
-
-    <!-- Password Show/Hide Script -->
-    <script>
+        // Password show/hide
         const passwordInput = document.getElementById("password");
         const togglePassword = document.getElementById("togglePassword");
         const eyeIcon = document.getElementById("eyeIcon");
@@ -240,6 +448,12 @@
 
         });
     </script>
+
+    <!-- Load actual AeroShards animation -->
+    <script
+        src="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.js') }}"
+        defer
+    ></script>
 
 </body>
 </html>

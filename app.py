@@ -3,10 +3,9 @@ import os
 import uuid
 from datetime import timedelta
 from functools import wraps
-
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, flash, session
+    url_for, flash, session, jsonify
 )
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import URL, text
@@ -110,7 +109,18 @@ def login_required(route_function):
 
     return wrapper
 
+# --------------------------------------------------
+# REACT CONNECTION TEST API
+# --------------------------------------------------
 
+@app.route("/api/test")
+def api_test():
+
+    return jsonify({
+        "success": True,
+        "message": "React is successfully connected to Flask!",
+        "application": "EduSwap"
+    })
 # --------------------------------------------------
 # PUBLIC HOME PAGE
 # --------------------------------------------------

@@ -9,44 +9,184 @@
     <link rel="stylesheet"
     href="{{ url_for('static', filename='css/style.css') }}">
 
+    <!-- Actual AeroShards stylesheet -->
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.css') }}">
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #080612;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Actual animated AeroShards background */
+        #aero-shards-root {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main page */
+        .register-page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 105px 20px 45px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        /* EduSwap logo */
+        .register-brand {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #fff;
+            text-decoration: none;
+            z-index: 2;
+        }
+
+        .register-brand span {
+            color: #b58aff;
+        }
+
+        /* Registration card */
+        .form-section {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 570px;
+            margin: 0 auto;
+            padding: 38px 42px;
+            border: 1px solid rgba(208, 185, 255, .2);
+            border-radius: 24px;
+            background: rgba(27, 19, 48, .82);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
+        }
+
+        .form-content h2 {
+            font-size: 29px;
+            margin: 0 0 10px;
+            letter-spacing: 1px;
+            color: #c6a9ff;
+        }
+
+        .subtitle {
+            color: #bdb3ce;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .form-content form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-content form > label {
+            color: #e9e1f7;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 12px 0 8px;
+        }
+
+        /* Input and dropdown styling */
+        .form-content form input:not([type="radio"]),
+        .form-content form select {
+            width: 100%;
+            height: 46px;
+            margin-bottom: 12px;
+            padding: 0 14px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .07);
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-content form input::placeholder {
+            color: #9288a5;
+        }
+
+        .form-content form input:focus,
+        .form-content form select:focus {
+            border-color: #ad82ff;
+            box-shadow: 0 0 0 3px rgba(173, 130, 255, .13);
+        }
+
+        .form-content form select option {
+            background: #211735;
+            color: #fff;
+        }
+
+        /* Account type selection */
         .account-types {
             display: flex;
             gap: 12px;
-            margin: 12px 0 20px;
+            margin: 8px 0 15px;
         }
 
         .account-option {
             flex: 1;
-            padding: 13px 8px;
-            border: 1px solid #aaa;
+            padding: 14px 10px;
+            border: 1px solid rgba(208, 185, 255, .25);
             border-radius: 10px;
             text-align: center;
             cursor: pointer;
+            color: #d9c9f5;
+            background: rgba(255, 255, 255, .04);
+            transition: .2s;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .account-option:has(input:checked) {
-            border: 2px solid #c99a45;
-            background: rgba(201,154,69,0.12);
+            border: 1px solid #b58aff;
+            background: rgba(173, 130, 255, .16);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(173, 130, 255, .12);
         }
 
         .account-option input {
-            margin-right: 5px;
+            accent-color: #a879ff;
+            margin-right: 6px;
+            cursor: pointer;
         }
 
-        .form-content form input,
-        .form-content form select {
-            box-sizing: border-box;
-            width: 100%;
-            margin-bottom: 12px;
+        /* Student and professional headings */
+        .account-fields h3 {
+            color: #c6a9ff;
+            font-size: 17px;
+            margin: 15px 0 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(208, 185, 255, .15);
         }
 
         .account-fields[hidden] {
-            display: none;
+            display: none !important;
         }
 
-        /* PASSWORD EYE ICON */
-
+        /* Password wrapper */
         .password-wrapper {
             position: relative;
             width: 100%;
@@ -59,354 +199,401 @@
         .password-toggle {
             position: absolute;
             right: 10px;
-            top: 40%;
-            transform: translateY(-50%);
+            top: 17px;
             background: transparent;
             border: none;
             cursor: pointer;
             font-size: 19px;
             padding: 5px;
-            color: #c99a45;
+            color: #c7b0f5;
         }
 
         .password-toggle:hover {
-            opacity: 0.7;
+            opacity: .7;
+        }
+
+        /* Create account button */
+        .login-btn {
+            width: 100%;
+            min-height: 50px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(110deg, #8150d6, #b16af5);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .25s;
+            box-shadow: 0 8px 25px rgba(133, 75, 220, .25);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(133, 75, 220, .4);
+        }
+
+        /* Sign in link */
+        .register-text {
+            margin: 25px 0 0;
+            color: #bdb3ce;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .register-text a {
+            color: #c19aff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .register-text a:hover {
+            color: #e0ceff;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 600px) {
+            .register-page {
+                padding: 100px 15px 30px;
+            }
+
+            .form-section {
+                padding: 28px 22px;
+            }
+
+            .form-content h2 {
+                font-size: 25px;
+            }
+
+            .register-brand {
+                font-size: 27px;
+            }
+
+            .account-types {
+                gap: 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .login-btn,
+            .account-option {
+                transition: none;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="login-container">
+    <!-- Actual AeroShards animation -->
+    <div id="aero-shards-root" aria-hidden="true"></div>
 
-    <!-- LEFT SIDE -->
-    <div class="welcome-section">
+    <main class="register-page">
 
-        <div class="logo">EduSwap.</div>
+        <!-- EduSwap Logo -->
+        <a href="{{ url_for('landing_page') }}" class="register-brand">
+            Edu<span>Swap.</span>
+        </a>
 
-        <div class="welcome-content">
+        <!-- Centered Registration Form -->
+        <section class="form-section">
 
-            <h1>
-                LEARN MORE.<br>
-                SHARE MORE.<br>
-                GROW TOGETHER!
-            </h1>
+            <div class="form-content">
 
-            <p>
-                Connect with students and working professionals.
-                Share your knowledge, exchange skills and
-                build your future together.
-            </p>
+                <h2>CREATE ACCOUNT</h2>
 
-            <p class="tagline">
-                Learn Together. Grow Together.
-            </p>
+                <p class="subtitle">
+                    Join the EduSwap learning community!
+                </p>
 
-            <img
-                src="{{ url_for('static', filename='images/eduswap-online-learning.png') }}"
-                alt="Students teaching and learning online"
-                class="study-partners"
-            >
+                <form method="POST" action="{{ url_for('register') }}">
 
-        </div>
-    </div>
+                    <label>Choose Account Type</label>
 
+                    <div class="account-types">
 
-    <!-- RIGHT SIDE -->
-    <div class="form-section">
+                        <label class="account-option">
+                            <input
+                                type="radio"
+                                name="account_type"
+                                value="student"
+                                checked
+                                onchange="showAccountFields()"
+                            >
+                            Student
+                        </label>
 
-        <div class="form-content">
+                        <label class="account-option">
+                            <input
+                                type="radio"
+                                name="account_type"
+                                value="professional"
+                                onchange="showAccountFields()"
+                            >
+                            Professional
+                        </label>
 
-            <h2>CREATE ACCOUNT</h2>
+                    </div>
 
-            <p class="subtitle">
-                Join the EduSwap learning community!
-            </p>
+                    <!-- COMMON FIELDS -->
 
-            <form method="POST" action="{{ url_for('register') }}">
-
-                <label>Choose Account Type</label>
-
-                <div class="account-types">
-
-                    <label class="account-option">
-                        <input
-                            type="radio"
-                            name="account_type"
-                            value="student"
-                            checked
-                            onchange="showAccountFields()"
-                        >
-                        Student
-                    </label>
-
-                    <label class="account-option">
-                        <input
-                            type="radio"
-                            name="account_type"
-                            value="professional"
-                            onchange="showAccountFields()"
-                        >
-                        Professional
-                    </label>
-
-                </div>
-
-
-                <!-- COMMON FIELDS -->
-
-                <label for="full_name">Full Name</label>
-                <input
-                    type="text"
-                    id="full_name"
-                    name="full_name"
-                    placeholder="Enter your full name"
-                    autocomplete="name"
-                    required
-                >
-
-                <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    autocomplete="email"
-                    required
-                >
-
-                <label for="mobile">Mobile Number</label>
-                <input
-                    type="tel"
-                    id="mobile"
-                    name="mobile"
-                    placeholder="Enter your mobile number"
-                    autocomplete="tel"
-                    required
-                >
-
-
-                <!-- STUDENT FIELDS -->
-
-                <div id="studentFields" class="account-fields">
-
-                    <h3>Student Details</h3>
-
-                    <label for="student_id">Student ID</label>
+                    <label for="full_name">Full Name</label>
                     <input
                         type="text"
-                        id="student_id"
-                        name="student_id"
-                        placeholder="Enter your student ID"
-                    >
-
-                    <label for="college">College / University</label>
-                    <input
-                        type="text"
-                        id="college"
-                        name="college"
-                        placeholder="Enter your college name"
-                    >
-
-                    <label for="department">Department</label>
-                    <input
-                        type="text"
-                        id="department"
-                        name="department"
-                        placeholder="Enter your department"
-                    >
-
-                    <label for="year">Year of Study</label>
-                    <select id="year" name="year">
-                        <option value="">Select your year</option>
-                        <option value="1">1st Year</option>
-                        <option value="2">2nd Year</option>
-                        <option value="3">3rd Year</option>
-                        <option value="4">4th Year</option>
-                        <option value="5">5th Year</option>
-                    </select>
-
-                </div>
-
-
-                <!-- PROFESSIONAL FIELDS -->
-
-                <div id="professionalFields" class="account-fields" hidden>
-
-                    <h3>Professional Details</h3>
-
-                    <label for="job_title">Job Title</label>
-                    <input
-                        type="text"
-                        id="job_title"
-                        name="job_title"
-                        placeholder="e.g. Software Developer"
-                        disabled
-                    >
-
-                    <label for="company">Company Name</label>
-                    <input
-                        type="text"
-                        id="company"
-                        name="company"
-                        placeholder="Enter your company name"
-                        disabled
-                    >
-
-                    <label for="industry">Industry</label>
-                    <input
-                        type="text"
-                        id="industry"
-                        name="industry"
-                        placeholder="e.g. Information Technology"
-                        disabled
-                    >
-
-                    <label for="experience">Years of Experience</label>
-                    <select
-                        id="experience"
-                        name="experience"
-                        disabled
-                    >
-                        <option value="">Select experience</option>
-                        <option value="0-1">Less than 1 year</option>
-                        <option value="1-3">1–3 years</option>
-                        <option value="3-5">3–5 years</option>
-                        <option value="5-10">5–10 years</option>
-                        <option value="10+">More than 10 years</option>
-                    </select>
-
-                </div>
-
-
-                <!-- PASSWORD FIELDS WITH EYE ICONS -->
-
-                <label for="password">Password</label>
-
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Create a password"
-                        minlength="8"
-                        autocomplete="new-password"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
                         required
                     >
 
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        onclick="togglePassword('password', this)"
-                        aria-label="Show password"
-                        title="Show password"
-                    >
-                        👁
-                    </button>
-                </div>
-
-
-                <label for="confirm_password">Confirm Password</label>
-
-                <div class="password-wrapper">
+                    <label for="email">Email Address</label>
                     <input
-                        type="password"
-                        id="confirm_password"
-                        name="confirm_password"
-                        placeholder="Confirm your password"
-                        minlength="8"
-                        autocomplete="new-password"
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
                         required
                     >
 
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        onclick="togglePassword('confirm_password', this)"
-                        aria-label="Show password"
-                        title="Show password"
+                    <label for="mobile">Mobile Number</label>
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile"
+                        placeholder="Enter your mobile number"
+                        autocomplete="tel"
+                        required
                     >
-                        👁
+
+                    <!-- STUDENT FIELDS -->
+
+                    <div id="studentFields" class="account-fields">
+
+                        <h3>Student Details</h3>
+
+                        <label for="student_id">Student ID</label>
+                        <input
+                            type="text"
+                            id="student_id"
+                            name="student_id"
+                            placeholder="Enter your student ID"
+                        >
+
+                        <label for="college">College / University</label>
+                        <input
+                            type="text"
+                            id="college"
+                            name="college"
+                            placeholder="Enter your college name"
+                        >
+
+                        <label for="department">Department</label>
+                        <input
+                            type="text"
+                            id="department"
+                            name="department"
+                            placeholder="Enter your department"
+                        >
+
+                        <label for="year">Year of Study</label>
+                        <select id="year" name="year">
+                            <option value="">Select your year</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                            <option value="5">5th Year</option>
+                        </select>
+
+                    </div>
+
+                    <!-- PROFESSIONAL FIELDS -->
+
+                    <div id="professionalFields" class="account-fields" hidden>
+
+                        <h3>Professional Details</h3>
+
+                        <label for="job_title">Job Title</label>
+                        <input
+                            type="text"
+                            id="job_title"
+                            name="job_title"
+                            placeholder="e.g. Software Developer"
+                            disabled
+                        >
+
+                        <label for="company">Company Name</label>
+                        <input
+                            type="text"
+                            id="company"
+                            name="company"
+                            placeholder="Enter your company name"
+                            disabled
+                        >
+
+                        <label for="industry">Industry</label>
+                        <input
+                            type="text"
+                            id="industry"
+                            name="industry"
+                            placeholder="e.g. Information Technology"
+                            disabled
+                        >
+
+                        <label for="experience">Years of Experience</label>
+                        <select
+                            id="experience"
+                            name="experience"
+                            disabled
+                        >
+                            <option value="">Select experience</option>
+                            <option value="0-1">Less than 1 year</option>
+                            <option value="1-3">1–3 years</option>
+                            <option value="3-5">3–5 years</option>
+                            <option value="5-10">5–10 years</option>
+                            <option value="10+">More than 10 years</option>
+                        </select>
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Show password"
+                            title="Show password"
+                        >
+                            👁
+                        </button>
+                    </div>
+
+                    <label for="confirm_password">Confirm Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('confirm_password', this)"
+                            aria-label="Show password"
+                            title="Show password"
+                        >
+                            👁
+                        </button>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        Create Account
                     </button>
-                </div>
 
+                </form>
 
-                <button type="submit" class="login-btn">
-                    Create Account
-                </button>
+                <p class="register-text">
+                    Already have an account?
+                    <a href="{{ url_for('home') }}">Sign in</a>
+                </p>
 
-            </form>
+            </div>
 
-            <p class="register-text">
-                Already have an account?
-                <a href="{{ url_for('home') }}">Sign in</a>
-            </p>
+        </section>
 
-        </div>
+    </main>
 
-    </div>
+    <script>
 
-</div>
+        // SHOW OR HIDE STUDENT / PROFESSIONAL FIELDS
 
+        function showAccountFields() {
 
-<script>
+            const selectedAccount =
+                document.querySelector(
+                    'input[name="account_type"]:checked'
+                );
 
-    // SHOW OR HIDE STUDENT / PROFESSIONAL FIELDS
+            if (!selectedAccount) return;
 
-    function showAccountFields() {
+            const accountType = selectedAccount.value;
 
-        const accountType =
-            document.querySelector(
-                'input[name="account_type"]:checked'
-            ).value;
+            const studentFields =
+                document.getElementById("studentFields");
 
-        const studentFields =
-            document.getElementById("studentFields");
+            const professionalFields =
+                document.getElementById("professionalFields");
 
-        const professionalFields =
-            document.getElementById("professionalFields");
+            studentFields.hidden = accountType !== "student";
+            professionalFields.hidden = accountType !== "professional";
 
-        studentFields.hidden = accountType !== "student";
-        professionalFields.hidden = accountType !== "professional";
+            studentFields.querySelectorAll("input, select").forEach(field => {
+                field.disabled = accountType !== "student";
+                field.required = accountType === "student";
+            });
 
-        studentFields.querySelectorAll("input, select").forEach(field => {
-            field.disabled = accountType !== "student";
-            field.required = accountType === "student";
-        });
-
-        professionalFields.querySelectorAll("input, select").forEach(field => {
-            field.disabled = accountType !== "professional";
-            field.required = accountType === "professional";
-        });
-    }
-
-
-    // SHOW OR HIDE PASSWORD
-
-    function togglePassword(id, button) {
-
-        const passwordField = document.getElementById(id);
-
-        if (passwordField.type === "password") {
-
-            passwordField.type = "text";
-            button.textContent = "🙈";
-            button.setAttribute("aria-label", "Hide password");
-            button.title = "Hide password";
-
-        } else {
-
-            passwordField.type = "password";
-            button.textContent = "👁";
-            button.setAttribute("aria-label", "Show password");
-            button.title = "Show password";
-
+            professionalFields.querySelectorAll("input, select").forEach(field => {
+                field.disabled = accountType !== "professional";
+                field.required = accountType === "professional";
+            });
         }
-    }
 
-    showAccountFields();
 
-</script>
+        // SHOW OR HIDE PASSWORD
+
+        function togglePassword(id, button) {
+
+            const passwordField = document.getElementById(id);
+
+            if (passwordField.type === "password") {
+
+                passwordField.type = "text";
+                button.textContent = "🙈";
+                button.setAttribute("aria-label", "Hide password");
+                button.title = "Hide password";
+
+            } else {
+
+                passwordField.type = "password";
+                button.textContent = "👁";
+                button.setAttribute("aria-label", "Show password");
+                button.title = "Show password";
+
+            }
+        }
+
+        // Initialize account fields
+        showAccountFields();
+
+    </script>
+
+    <!-- Load actual AeroShards animation -->
+    <script
+        src="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.js') }}"
+        defer
+    ></script>
 
 </body>
 </html>

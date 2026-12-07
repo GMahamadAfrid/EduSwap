@@ -5,10 +5,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduSwap | Share Skills, Grow Together</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Actual AeroShards animation stylesheet -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.css') }}">
+
+    <style>
+        /* AeroShards background layer */
+        #aero-shards-root {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Keep all Home page content above animation */
+        body.home-page {
+            position: relative;
+            isolation: isolate;
+            background-color: #080612;
+        }
+
+        body.home-page > *:not(#aero-shards-root) {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Ensure background animation never blocks interaction */
+        #aero-shards-root,
+        #aero-shards-root * {
+            pointer-events: none !important;
+        }
+
+        /* Keep page content readable */
+        .home-header,
+        .home-hero,
+        .home-section,
+        .home-cta,
+        .home-footer {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
 </head>
 
 <body class="home-page">
+
+    <!-- Actual animated AeroShards background -->
+    <div id="aero-shards-root" aria-hidden="true"></div>
 
     <!-- NAVIGATION -->
     <header class="home-header">
@@ -32,7 +81,6 @@
             </div>
         </nav>
     </header>
-
 
     <main>
 
@@ -92,7 +140,6 @@
 
         </section>
 
-
         <!-- ABOUT SECTION -->
         <section class="home-section about-section" id="about">
 
@@ -142,7 +189,6 @@
             </div>
         </section>
 
-
         <!-- HOW IT WORKS -->
         <section class="home-section how-section" id="how-it-works">
 
@@ -186,7 +232,6 @@
 
             </div>
         </section>
-
 
         <!-- SKILLS SECTION -->
         <section class="home-section skills-section" id="skills">
@@ -247,7 +292,6 @@
             </div>
 
         </section>
-
 
         <!-- WHY EDUSWAP -->
         <section class="home-section why-section">
@@ -320,7 +364,6 @@
             </div>
         </section>
 
-
         <!-- TESTIMONIALS -->
         <section class="home-section testimonials-section">
 
@@ -363,7 +406,6 @@
             </p>
 
         </section>
-
 
         <!-- FAQ -->
         <section class="home-section faq-section">
@@ -411,7 +453,6 @@
             </div>
         </section>
 
-
         <!-- FINAL CTA -->
         <section class="home-cta">
 
@@ -431,7 +472,6 @@
         </section>
 
     </main>
-
 
     <!-- FOOTER -->
     <footer class="home-footer" id="contact">
@@ -480,6 +520,11 @@
 
     </footer>
 
+    <!-- Load actual AeroShards animation -->
+    <script
+        src="{{ url_for('static', filename='aeroshards/eduswap-aeroshards.js') }}"
+        defer
+    ></script>
 
 </body>
 </html>

@@ -1,10 +1,33 @@
 
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import AeroShards from './components/AeroShards';
+import Login from './pages/Login';
 import './App.css';
 
-const FLASK_URL = 'http://127.0.0.1:5000';
+function HomePage() {
+  const [apiMessage, setApiMessage] = useState('Connecting to Flask...');
+  const [apiConnected, setApiConnected] = useState(false);
 
-function App() {
+  useEffect(() => {
+    fetch('/api/test')
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Flask API request failed');
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setApiMessage(data.message);
+        setApiConnected(data.success);
+      })
+      .catch((error) => {
+        console.error('Flask connection error:', error);
+        setApiMessage('Could not connect to Flask.');
+        setApiConnected(false);
+      });
+  }, []);
+
   return (
     <>
       {/* Navigation */}
@@ -24,8 +47,13 @@ function App() {
           </div>
 
           <div className="home-nav-actions">
-            <a href={`${FLASK_URL}/login`} className="home-login">Login</a>
-            <a href={`${FLASK_URL}/register`} className="home-signup">Sign Up</a>
+            <Link to="/login" className="home-login">
+              Login
+            </Link>
+
+            <Link to="/register" className="home-signup">
+              Sign Up
+            </Link>
           </div>
         </nav>
       </header>
@@ -66,9 +94,10 @@ function App() {
             </p>
 
             <div className="hero-buttons">
-              <a href={`${FLASK_URL}/register`} className="primary-btn">
+              <Link to="/register" className="primary-btn">
                 Get Started
-              </a>
+              </Link>
+
               <a href="#how-it-works" className="secondary-btn">
                 Explore How It Works
               </a>
@@ -97,19 +126,28 @@ function App() {
             <article className="content-card">
               <span className="card-icon">🎯</span>
               <h3>Our Mission</h3>
-              <p>Make skill development accessible through knowledge exchange and practical learning.</p>
+              <p>
+                Make skill development accessible through knowledge
+                exchange and practical learning.
+              </p>
             </article>
 
             <article className="content-card">
               <span className="card-icon">🌱</span>
               <h3>Our Vision</h3>
-              <p>Build a collaborative community where everyone can become both a teacher and a learner.</p>
+              <p>
+                Build a collaborative community where everyone can
+                become both a teacher and a learner.
+              </p>
             </article>
 
             <article className="content-card">
               <span className="card-icon">💡</span>
               <h3>Our Approach</h3>
-              <p>Connect people based on the skills they can teach and the skills they want to learn.</p>
+              <p>
+                Connect people based on the skills they can teach
+                and the skills they want to learn.
+              </p>
             </article>
           </div>
         </section>
@@ -126,19 +164,26 @@ function App() {
             <article className="content-card">
               <span className="card-icon">👤</span>
               <h3>01. Create Your Profile</h3>
-              <p>Sign up as a student or professional and share your skills and interests.</p>
+              <p>
+                Sign up as a student or professional and share your
+                skills and interests.
+              </p>
             </article>
 
             <article className="content-card">
               <span className="card-icon">🔍</span>
               <h3>02. Find Skill Partners</h3>
-              <p>Explore people who can teach what you want to learn.</p>
+              <p>
+                Explore people who can teach what you want to learn.
+              </p>
             </article>
 
             <article className="content-card">
               <span className="card-icon">🚀</span>
               <h3>03. Exchange and Grow</h3>
-              <p>Arrange learning sessions, share knowledge, and earn credits.</p>
+              <p>
+                Arrange learning sessions, share knowledge, and earn credits.
+              </p>
             </article>
           </div>
         </section>
@@ -148,7 +193,10 @@ function App() {
           <div className="section-heading">
             <span className="section-tag">EXPLORE POSSIBILITIES</span>
             <h2>Discover Skills Worth Sharing</h2>
-            <p>There is always something new to learn and something valuable you can teach.</p>
+            <p>
+              There is always something new to learn and something
+              valuable you can teach.
+            </p>
           </div>
 
           <div className="skills-grid">
@@ -169,9 +217,9 @@ function App() {
           </div>
 
           <div className="hero-buttons" style={{ justifyContent: 'center' }}>
-            <a href={`${FLASK_URL}/register`} className="primary-btn">
+            <Link to="/register" className="primary-btn">
               Start Exploring
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -205,7 +253,9 @@ function App() {
           <div className="section-heading">
             <span className="section-tag">COMMUNITY</span>
             <h2>Learning Is Better Together</h2>
-            <p>Imagine the possibilities when everyone shares what they know.</p>
+            <p>
+              Imagine the possibilities when everyone shares what they know.
+            </p>
           </div>
 
           <div className="content-grid">
@@ -257,11 +307,14 @@ function App() {
         <section className="home-cta">
           <span className="section-tag">YOUR LEARNING JOURNEY STARTS HERE</span>
           <h2>Have a Skill? Share It. Want to Learn? Swap It.</h2>
-          <p>Join a community where everyone has something valuable to contribute.</p>
+          <p>
+            Join a community where everyone has something valuable to contribute.
+          </p>
           <br />
-          <a href={`${FLASK_URL}/register`} className="primary-btn">
+
+          <Link to="/register" className="primary-btn">
             Join EduSwap Today
-          </a>
+          </Link>
         </section>
       </main>
 
@@ -278,8 +331,65 @@ function App() {
           <p>© 2026 EduSwap. All rights reserved.</p>
           <p>Built for learners, teachers, and lifelong explorers.</p>
         </div>
+
+        {/* Temporary React-Flask connection status */}
+        <p
+          style={{
+            textAlign: 'center',
+            marginTop: '20px',
+            fontSize: '13px',
+            color: apiConnected ? '#86efac' : '#fca5a5'
+          }}
+        >
+          {apiMessage}
+        </p>
       </footer>
     </>
+  );
+}
+
+function RegisterPlaceholder() {
+  return (
+    <main className="auth-page">
+      <div className="auth-background">
+        <AeroShards
+          shardColor="#896ABD"
+          accentColor="#A855F7"
+          placement="full"
+          material="glass"
+          count={500}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </div>
+
+      <section className="auth-card">
+        <span className="section-tag">JOIN EDUSWAP</span>
+        <h1>Create your account</h1>
+        <p className="auth-description">
+          Your new skill-sharing journey starts here.
+        </p>
+
+        <Link to="/login" className="primary-btn auth-submit">
+          Go to Login
+        </Link>
+
+        <Link to="/" className="auth-home-link">
+          Back to Home
+        </Link>
+      </section>
+    </main>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<RegisterPlaceholder />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
