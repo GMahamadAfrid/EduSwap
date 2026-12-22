@@ -1,8 +1,9 @@
 
 import os
 import uuid
-from datetime import timedelta
+from datetime import date, time, timedelta
 from functools import wraps
+
 from flask import (
     Flask, render_template, request, redirect,
     url_for, flash, session, jsonify
@@ -23,6 +24,15 @@ load_dotenv()
 
 app = Flask(__name__)
 
+secret_key = os.getenv("SECRET_KEY")
+
+if not secret_key:
+    raise RuntimeError("SECRET_KEY is missing from your .env file.")
+
+app.secret_key = secret_key
+app.permanent_session_lifetime = timedelta(days=30)
+
+
 # --------------------------------------------------
 # PROFILE PHOTO UPLOAD SETTINGS
 # --------------------------------------------------
@@ -31,20 +41,11 @@ app.config["UPLOAD_FOLDER"] = os.path.join(
     app.static_folder, "uploads"
 )
 
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-
-
-secret_key = os.getenv("SECRET_KEY")
-
-if not secret_key:
-    raise RuntimeError("SECRET_KEY is missing from your .env file.")
-
-app.secret_key = secret_key
-app.permanent_session_lifetime = timedelta(days=30)
 
 
 # --------------------------------------------------
@@ -84,7 +85,6 @@ db = SQLAlchemy(app)
 # --------------------------------------------------
 
 def allowed_image_file(filename):
-
     return (
         "." in filename
         and filename.rsplit(".", 1)[1].lower()
@@ -109,6 +109,93 @@ def login_required(route_function):
 
     return wrapper
 
+
+# --------------------------------------------------
+# HELPER: CREATE NOTIFICATION
+# --------------------------------------------------
+
+def create_notification(
+    connection,
+    user_id,
+    title,
+    message,
+    notification_type
+):
+    connection.execute(
+        text("""
+            INSERT INTO notifications
+            (
+                user_id,
+                title,
+                message,
+                notification_type
+            )
+            VALUES
+            (
+                :user_id,
+                :title,
+                :message,
+                :notification_type
+            )
+        """),
+        {
+            "user_id": user_id,
+            "title": title,
+            "message": message,
+            "notification_type": notification_type
+        }
+    )
+
+
+# --------------------------------------------------
+# HELPER: GET CREDIT BALANCE
+# --------------------------------------------------
+
+def get_credit_balance(connection, user_id):
+
+    balance = connection.execute(
+        text("""
+            SELECT COALESCE(
+                SUM(
+                    CASE
+                        WHEN transaction_type IN
+                            ('Bonus', 'Earned', 'Refund')
+                            THEN credits
+                        WHEN transaction_type = 'Spent'
+                            THEN -credits
+                        ELSE 0
+                    END
+                ), 0
+            ) AS balance
+            FROM credit_transactions
+            WHERE user_id = :user_id
+        """),
+        {"user_id": user_id}
+    ).scalar()
+
+    return float(balance or 0)
+
+
+# --------------------------------------------------
+# HELPER: GET RESERVED CREDITS
+# --------------------------------------------------
+
+def get_reserved_credits(connection, user_id):
+
+    reserved = connection.execute(
+        text("""
+            SELECT COALESCE(SUM(duration_minutes >= 60), 0)
+            FROM sessions
+            WHERE learner_id = :user_id
+              AND session_status = 'Scheduled'
+              AND duration_minutes >= 60
+        """),
+        {"user_id": user_id}
+    ).scalar()
+
+    return int(reserved or 0)
+
+
 # --------------------------------------------------
 # REACT CONNECTION TEST API
 # --------------------------------------------------
@@ -121,6 +208,8 @@ def api_test():
         "message": "React is successfully connected to Flask!",
         "application": "EduSwap"
     })
+
+
 # --------------------------------------------------
 # PUBLIC HOME PAGE
 # --------------------------------------------------
@@ -293,8 +382,6 @@ def register():
         industry = None
         experience = None
 
-        # Student details
-
         if account_type == "student":
 
             student_id = request.form.get("student_id", "").strip()
@@ -309,8 +396,6 @@ def register():
             if year not in ["1", "2", "3", "4", "5"]:
                 flash("Please select a valid year of study.")
                 return redirect(url_for("register"))
-
-        # Professional details
 
         else:
 
@@ -340,8 +425,6 @@ def register():
 
             experience = experience_mapping[experience_option]
 
-        # Save user and profile together.
-
         try:
 
             with db.engine.begin() as connection:
@@ -357,11 +440,9 @@ def register():
                 ).first()
 
                 if existing_user:
-
                     flash(
                         "This email address or mobile number is already registered."
                     )
-
                     return redirect(url_for("register"))
 
                 password_hash = generate_password_hash(password)
@@ -423,7 +504,6 @@ def register():
             flash(
                 "That email address or mobile number is already registered."
             )
-
             return redirect(url_for("register"))
 
         except SQLAlchemyError:
@@ -433,7 +513,6 @@ def register():
             flash(
                 "Registration failed because of a database error. Please try again."
             )
-
             return redirect(url_for("register"))
 
     return render_template("register.html")
@@ -493,8 +572,6 @@ def profile():
 
     user_id = session["user_id"]
 
-    # SAVE PROFILE
-
     if request.method == "POST":
 
         teach_input = request.form.get("teach_skills", "")
@@ -511,8 +588,6 @@ def profile():
         learning_mode = request.form.get(
             "learning_mode", ""
         ).strip()
-
-        # Validate database field lengths.
 
         if len(available_days) > 255:
             flash(
@@ -550,8 +625,6 @@ def profile():
             flash(str(error), "error")
             return redirect(url_for("profile"))
 
-        # Handle profile photo upload.
-
         photo_file = request.files.get("profile_photo")
         photo_relative_path = None
         photo_full_path = None
@@ -584,18 +657,12 @@ def profile():
 
             photo_relative_path = f"uploads/{new_filename}"
 
-        # Save all profile changes in one transaction.
-
         try:
-
-            # Save the image file, if one was selected.
 
             if photo_full_path:
                 photo_file.save(photo_full_path)
 
             with db.engine.begin() as connection:
-
-                # Check whether profile exists and retrieve old photo path.
 
                 existing_profile = connection.execute(
                     text("""
@@ -608,9 +675,6 @@ def profile():
                 ).first()
 
                 if existing_profile:
-
-                    # Update existing profile.
-                    # Preserve the old photo if no new photo was selected.
 
                     connection.execute(
                         text("""
@@ -633,8 +697,6 @@ def profile():
                     )
 
                 else:
-
-                    # Create profile if it does not exist.
 
                     connection.execute(
                         text("""
@@ -664,8 +726,6 @@ def profile():
                         }
                     )
 
-                # Delete old skills.
-
                 connection.execute(
                     text("""
                         DELETE FROM skills
@@ -673,8 +733,6 @@ def profile():
                     """),
                     {"user_id": user_id}
                 )
-
-                # Insert Teach skills.
 
                 for skill in teach_skills:
 
@@ -691,8 +749,6 @@ def profile():
                         }
                     )
 
-                # Insert Learn skills.
-
                 for skill in learn_skills:
 
                     connection.execute(
@@ -708,20 +764,12 @@ def profile():
                         }
                     )
 
-            # Database transaction committed successfully.
-
-            flash(
-                "Profile saved successfully!",
-                "success"
-            )
-
+            flash("Profile saved successfully!", "success")
             return redirect(url_for("profile"))
 
         except Exception:
 
             app.logger.exception("Profile saving error")
-
-            # Remove newly uploaded file if saving failed.
 
             if photo_full_path and os.path.exists(photo_full_path):
 
@@ -736,7 +784,6 @@ def profile():
                 "Unable to save your profile. Please try again.",
                 "error"
             )
-
             return redirect(url_for("profile"))
 
     # LOAD PROFILE
@@ -775,11 +822,8 @@ def profile():
             ).mappings().first()
 
             if not user:
-
                 flash("Profile not found.", "error")
                 return redirect(url_for("dashboard"))
-
-            # Fetch skills.
 
             skills = connection.execute(
                 text("""
@@ -795,29 +839,7 @@ def profile():
                 {"user_id": user_id}
             ).mappings().all()
 
-            # Calculate credit balance.
-
-            balance = connection.execute(
-                text("""
-                    SELECT COALESCE(
-                        SUM(
-                            CASE
-                                WHEN transaction_type IN
-                                    ('Bonus', 'Earned', 'Refund')
-                                    THEN credits
-                                WHEN transaction_type = 'Spent'
-                                    THEN -credits
-                                ELSE 0
-                            END
-                        ), 0
-                    ) AS balance
-                    FROM credit_transactions
-                    WHERE user_id = :user_id
-                """),
-                {"user_id": user_id}
-            ).scalar()
-
-            # Fetch credit history.
+            balance = get_credit_balance(connection, user_id)
 
             transactions = connection.execute(
                 text("""
@@ -849,8 +871,2117 @@ def profile():
             "Unable to load your profile. Please try again.",
             "error"
         )
-
         return redirect(url_for("dashboard"))
+
+
+# --------------------------------------------------
+# MATCHES PAGE
+# --------------------------------------------------
+
+@app.route("/matches")
+@login_required
+def matches():
+
+    return render_template("matches.html")
+
+
+# --------------------------------------------------
+# API: RULE-BASED SKILL MATCHING AND SEARCH
+# --------------------------------------------------
+
+@app.route("/api/matches")
+@login_required
+def search_matches():
+
+    user_id = session["user_id"]
+
+    search = request.args.get("q", "").strip()[:100]
+    skill = request.args.get("skill", "").strip()[:100]
+    account_type = request.args.get("type", "").strip()
+    availability = request.args.get("availability", "").strip()[:100]
+    learning_mode = request.args.get("mode", "").strip()
+
+    if account_type not in ["", "Student", "Professional"]:
+        return jsonify({
+            "success": False,
+            "message": "Invalid account type."
+        }), 400
+
+    if learning_mode not in [
+        "", "Online", "Offline", "Both", "Both Online and Offline"
+    ]:
+        return jsonify({
+            "success": False,
+            "message": "Invalid learning mode."
+        }), 400
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            my_skills = connection.execute(
+                text("""
+                    SELECT skill_name, skill_type
+                    FROM skills
+                    WHERE user_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+            my_teach = {
+                row["skill_name"].strip().casefold()
+                for row in my_skills
+                if row["skill_type"] == "Teach"
+            }
+
+            my_learn = {
+                row["skill_name"].strip().casefold()
+                for row in my_skills
+                if row["skill_type"] == "Learn"
+            }
+
+            results = connection.execute(
+                text("""
+                    SELECT
+                        u.user_id,
+                        u.full_name,
+                        u.account_type,
+                        p.profile_photo,
+                        p.college_name,
+                        p.job_title,
+                        p.available_days,
+                        p.preferred_time,
+                        p.learning_mode,
+                        s.skill_name,
+                        s.skill_type,
+                        s.skill_level,
+                        s.description
+
+                    FROM users u
+
+                    LEFT JOIN profiles p
+                        ON u.user_id = p.user_id
+
+                    LEFT JOIN skills s
+                        ON u.user_id = s.user_id
+
+                    WHERE u.user_id != :user_id
+
+                    AND (
+                        :account_type = ''
+                        OR u.account_type = :account_type
+                    )
+
+                    AND (
+                        :availability = ''
+                        OR LOWER(
+                            CONCAT(
+                                COALESCE(p.available_days, ''),
+                                ' ',
+                                COALESCE(p.preferred_time, '')
+                            )
+                        ) LIKE :availability_pattern
+                    )
+
+                    AND (
+                        :learning_mode = ''
+                        OR p.learning_mode = :learning_mode
+                        OR p.learning_mode IN (
+                            'Both',
+                            'Both Online and Offline'
+                        )
+                    )
+
+                    AND (
+                        :skill = ''
+                        OR EXISTS (
+                            SELECT 1
+                            FROM skills teach_skill
+                            WHERE teach_skill.user_id = u.user_id
+                            AND teach_skill.skill_type = 'Teach'
+                            AND LOWER(teach_skill.skill_name)
+                                LIKE :skill_pattern
+                        )
+                    )
+
+                    AND (
+                        :search = ''
+                        OR LOWER(u.full_name) LIKE :search_pattern
+                        OR EXISTS (
+                            SELECT 1
+                            FROM skills search_skill
+                            WHERE search_skill.user_id = u.user_id
+                            AND LOWER(search_skill.skill_name)
+                                LIKE :search_pattern
+                        )
+                    )
+
+                    ORDER BY u.full_name, s.skill_type, s.skill_name
+                """),
+                {
+                    "user_id": user_id,
+                    "account_type": account_type,
+                    "availability": availability,
+                    "availability_pattern": f"%{availability.casefold()}%",
+                    "learning_mode": learning_mode,
+                    "skill": skill,
+                    "skill_pattern": f"%{skill.casefold()}%",
+                    "search": search,
+                    "search_pattern": f"%{search.casefold()}%"
+                }
+            ).mappings().all()
+
+        people = {}
+
+        for row in results:
+
+            person_id = row["user_id"]
+
+            if person_id not in people:
+
+                title = (
+                    row["job_title"]
+                    or row["college_name"]
+                    or row["account_type"]
+                )
+
+                people[person_id] = {
+                    "id": person_id,
+                    "name": row["full_name"],
+                    "type": row["account_type"],
+                    "title": title,
+                    "profile_photo": row["profile_photo"],
+                    "availability": row["available_days"] or "",
+                    "preferred_time": row["preferred_time"] or "",
+                    "mode": row["learning_mode"] or "Not specified",
+                    "teaches": [],
+                    "learns": []
+                }
+
+            if row["skill_name"]:
+
+                skill_info = {
+                    "name": row["skill_name"],
+                    "level": row["skill_level"] or "Not specified",
+                    "description": row["description"] or ""
+                }
+
+                if row["skill_type"] == "Teach":
+                    people[person_id]["teaches"].append(skill_info)
+
+                elif row["skill_type"] == "Learn":
+                    people[person_id]["learns"].append(skill_info)
+
+        matched_people = []
+
+        for person in people.values():
+
+            their_teach = {
+                item["name"].strip().casefold()
+                for item in person["teaches"]
+            }
+
+            their_learn = {
+                item["name"].strip().casefold()
+                for item in person["learns"]
+            }
+
+            they_can_teach = my_learn.intersection(their_teach)
+            you_can_teach = my_teach.intersection(their_learn)
+
+            if not they_can_teach and not you_can_teach:
+                continue
+
+            if they_can_teach and you_can_teach:
+
+                match_type = "Two-way match"
+                match_priority = 2
+
+            else:
+
+                match_type = "One-way match"
+                match_priority = 1
+
+            person["match_type"] = match_type
+
+            person["they_can_teach_you"] = sorted(they_can_teach)
+            person["you_can_teach_them"] = sorted(you_can_teach)
+
+            person["match_skill_count"] = (
+                len(they_can_teach) + len(you_can_teach)
+            )
+
+            person["explanation"] = (
+                "You can exchange skills in both directions."
+                if match_priority == 2
+                else "There is a potential one-way skill exchange."
+            )
+
+            person["_match_priority"] = match_priority
+
+            matched_people.append(person)
+
+        matched_people.sort(
+            key=lambda person: (
+                -person["_match_priority"],
+                -person["match_skill_count"],
+                person["name"].casefold()
+            )
+        )
+
+        for person in matched_people:
+            person.pop("_match_priority", None)
+
+        return jsonify({
+            "success": True,
+            "count": len(matched_people),
+            "matches": matched_people
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Rule-based matching database error")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to find skill matches right now."
+        }), 500
+
+
+# --------------------------------------------------
+# API: GET INCOMING, OUTGOING AND ACCEPTED REQUESTS
+# --------------------------------------------------
+
+@app.route("/api/requests", methods=["GET"])
+@login_required
+def get_exchange_requests():
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            incoming = connection.execute(
+                text("""
+                    SELECT
+                        er.request_id,
+                        er.sender_id,
+                        er.receiver_id,
+                        sender.full_name AS sender_name,
+                        receiver.full_name AS receiver_name,
+                        er.skill_offered,
+                        er.skill_requested,
+                        er.message,
+                        er.status,
+                        er.created_at
+                    FROM exchange_requests er
+                    JOIN users sender
+                        ON sender.user_id = er.sender_id
+                    JOIN users receiver
+                        ON receiver.user_id = er.receiver_id
+                    WHERE er.receiver_id = :user_id
+                      AND er.status = 'Pending'
+                    ORDER BY er.created_at DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+            outgoing = connection.execute(
+                text("""
+                    SELECT
+                        er.request_id,
+                        er.sender_id,
+                        er.receiver_id,
+                        sender.full_name AS sender_name,
+                        receiver.full_name AS receiver_name,
+                        er.skill_offered,
+                        er.skill_requested,
+                        er.message,
+                        er.status,
+                        er.created_at
+                    FROM exchange_requests er
+                    JOIN users sender
+                        ON sender.user_id = er.sender_id
+                    JOIN users receiver
+                        ON receiver.user_id = er.receiver_id
+                    WHERE er.sender_id = :user_id
+                    ORDER BY er.created_at DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+            accepted = connection.execute(
+                text("""
+                    SELECT
+                        er.request_id,
+                        er.sender_id,
+                        er.receiver_id,
+                        sender.full_name AS sender_name,
+                        receiver.full_name AS receiver_name,
+                        er.skill_offered,
+                        er.skill_requested,
+                        er.message,
+                        er.status,
+                        er.created_at
+                    FROM exchange_requests er
+                    JOIN users sender
+                        ON sender.user_id = er.sender_id
+                    JOIN users receiver
+                        ON receiver.user_id = er.receiver_id
+                    WHERE (
+                        er.sender_id = :user_id
+                        OR er.receiver_id = :user_id
+                    )
+                    AND er.status = 'Accepted'
+                    ORDER BY er.created_at DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+        def serialize_requests(rows):
+            serialized = []
+
+            for row in rows:
+                item = dict(row)
+
+                if item.get("created_at"):
+                    item["created_at"] = item["created_at"].isoformat()
+
+                serialized.append(item)
+
+            return serialized
+
+        return jsonify({
+            "success": True,
+            "incoming": serialize_requests(incoming),
+            "outgoing": serialize_requests(outgoing),
+            "accepted": serialize_requests(accepted)
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error loading exchange requests")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load exchange requests."
+        }), 500
+
+
+# --------------------------------------------------
+# API: SEND EXCHANGE REQUEST
+# --------------------------------------------------
+
+@app.route("/api/requests", methods=["POST"])
+@login_required
+def send_exchange_request():
+
+    sender_id = session["user_id"]
+
+    data = request.get_json(silent=True) or {}
+
+    receiver_id = data.get("receiver_id")
+    skill_offered = str(data.get("skill_offered", "")).strip()
+    skill_requested = str(data.get("skill_requested", "")).strip()
+    message = str(data.get("message", "")).strip()
+
+    if not receiver_id:
+        return jsonify({
+            "success": False,
+            "message": "Please select a user to send the request to."
+        }), 400
+
+    try:
+        receiver_id = int(receiver_id)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Invalid receiver ID."
+        }), 400
+
+    if sender_id == receiver_id:
+        return jsonify({
+            "success": False,
+            "message": "You cannot send an exchange request to yourself."
+        }), 400
+
+    if not skill_offered or not skill_requested:
+        return jsonify({
+            "success": False,
+            "message": "Please provide both offered and requested skills."
+        }), 400
+
+    if len(skill_offered) > 100 or len(skill_requested) > 100:
+        return jsonify({
+            "success": False,
+            "message": "Skill names cannot exceed 100 characters."
+        }), 400
+
+    if len(message) > 5000:
+        return jsonify({
+            "success": False,
+            "message": "The request message is too long."
+        }), 400
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            receiver = connection.execute(
+                text("""
+                    SELECT user_id, full_name
+                    FROM users
+                    WHERE user_id = :receiver_id
+                    FOR UPDATE
+                """),
+                {"receiver_id": receiver_id}
+            ).mappings().first()
+
+            if not receiver:
+                return jsonify({
+                    "success": False,
+                    "message": "The selected user does not exist."
+                }), 404
+
+            sender_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :sender_id
+                      AND skill_type = 'Teach'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_offered))
+                    LIMIT 1
+                """),
+                {
+                    "sender_id": sender_id,
+                    "skill_offered": skill_offered
+                }
+            ).first()
+
+            sender_learning_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :sender_id
+                      AND skill_type = 'Learn'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_requested))
+                    LIMIT 1
+                """),
+                {
+                    "sender_id": sender_id,
+                    "skill_requested": skill_requested
+                }
+            ).first()
+
+            receiver_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :receiver_id
+                      AND skill_type = 'Teach'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_requested))
+                    LIMIT 1
+                """),
+                {
+                    "receiver_id": receiver_id,
+                    "skill_requested": skill_requested
+                }
+            ).first()
+
+            receiver_learning_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :receiver_id
+                      AND skill_type = 'Learn'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_offered))
+                    LIMIT 1
+                """),
+                {
+                    "receiver_id": receiver_id,
+                    "skill_offered": skill_offered
+                }
+            ).first()
+
+            if not sender_skill or not sender_learning_skill:
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "Your offered skill must be in your Teach skills, "
+                        "and your requested skill must be in your Learn skills."
+                    )
+                }), 400
+
+            if not receiver_skill or not receiver_learning_skill:
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "The selected user's skills do not support this exchange."
+                    )
+                }), 400
+
+            duplicate = connection.execute(
+                text("""
+                    SELECT request_id
+                    FROM exchange_requests
+                    WHERE sender_id = :sender_id
+                      AND receiver_id = :receiver_id
+                      AND LOWER(skill_offered) = LOWER(:skill_offered)
+                      AND LOWER(skill_requested) = LOWER(:skill_requested)
+                      AND status = 'Pending'
+                    LIMIT 1
+                """),
+                {
+                    "sender_id": sender_id,
+                    "receiver_id": receiver_id,
+                    "skill_offered": skill_offered,
+                    "skill_requested": skill_requested
+                }
+            ).first()
+
+            if duplicate:
+                return jsonify({
+                    "success": False,
+                    "message": "You already have a pending request for this exchange."
+                }), 409
+
+            result = connection.execute(
+                text("""
+                    INSERT INTO exchange_requests
+                    (
+                        sender_id,
+                        receiver_id,
+                        skill_offered,
+                        skill_requested,
+                        message,
+                        status
+                    )
+                    VALUES
+                    (
+                        :sender_id,
+                        :receiver_id,
+                        :skill_offered,
+                        :skill_requested,
+                        :message,
+                        'Pending'
+                    )
+                """),
+                {
+                    "sender_id": sender_id,
+                    "receiver_id": receiver_id,
+                    "skill_offered": skill_offered,
+                    "skill_requested": skill_requested,
+                    "message": message or None
+                }
+            )
+
+            request_id = result.lastrowid
+
+            create_notification(
+                connection,
+                receiver_id,
+                "New Exchange Request",
+                (
+                    f"{session.get('full_name', 'A user')} sent you an "
+                    f"exchange request offering {skill_offered} "
+                    f"and requesting {skill_requested}."
+                ),
+                "Exchange Request"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Exchange request sent successfully.",
+            "request_id": request_id
+        }), 201
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error sending exchange request")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to send the exchange request."
+        }), 500
+
+
+# --------------------------------------------------
+# API: ACCEPT EXCHANGE REQUEST
+# --------------------------------------------------
+
+@app.route(
+    "/api/requests/<int:request_id>/accept",
+    methods=["POST"]
+)
+@login_required
+def accept_exchange_request(request_id):
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            exchange_request = connection.execute(
+                text("""
+                    SELECT
+                        request_id,
+                        sender_id,
+                        receiver_id,
+                        skill_offered,
+                        skill_requested,
+                        status
+                    FROM exchange_requests
+                    WHERE request_id = :request_id
+                    FOR UPDATE
+                """),
+                {"request_id": request_id}
+            ).mappings().first()
+
+            if not exchange_request:
+                return jsonify({
+                    "success": False,
+                    "message": "Exchange request not found."
+                }), 404
+
+            if exchange_request["receiver_id"] != user_id:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not allowed to accept this request."
+                }), 403
+
+            if exchange_request["status"] != "Pending":
+                return jsonify({
+                    "success": False,
+                    "message": "This request is no longer pending."
+                }), 409
+
+            connection.execute(
+                text("""
+                    UPDATE exchange_requests
+                    SET status = 'Accepted'
+                    WHERE request_id = :request_id
+                """),
+                {"request_id": request_id}
+            )
+
+            create_notification(
+                connection,
+                exchange_request["sender_id"],
+                "Exchange Request Accepted",
+                (
+                    f"{session.get('full_name', 'The user')} accepted your "
+                    f"exchange request for {exchange_request['skill_offered']} "
+                    f"and {exchange_request['skill_requested']}."
+                ),
+                "Request Accepted"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Exchange request accepted successfully."
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error accepting exchange request")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to accept the exchange request."
+        }), 500
+
+
+# --------------------------------------------------
+# API: REJECT EXCHANGE REQUEST
+# --------------------------------------------------
+
+@app.route(
+    "/api/requests/<int:request_id>/reject",
+    methods=["POST"]
+)
+@login_required
+def reject_exchange_request(request_id):
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            exchange_request = connection.execute(
+                text("""
+                    SELECT
+                        request_id,
+                        sender_id,
+                        receiver_id,
+                        skill_offered,
+                        skill_requested,
+                        status
+                    FROM exchange_requests
+                    WHERE request_id = :request_id
+                    FOR UPDATE
+                """),
+                {"request_id": request_id}
+            ).mappings().first()
+
+            if not exchange_request:
+                return jsonify({
+                    "success": False,
+                    "message": "Exchange request not found."
+                }), 404
+
+            if exchange_request["receiver_id"] != user_id:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not allowed to reject this request."
+                }), 403
+
+            if exchange_request["status"] != "Pending":
+                return jsonify({
+                    "success": False,
+                    "message": "This request is no longer pending."
+                }), 409
+
+            connection.execute(
+                text("""
+                    UPDATE exchange_requests
+                    SET status = 'Rejected'
+                    WHERE request_id = :request_id
+                """),
+                {"request_id": request_id}
+            )
+
+            create_notification(
+                connection,
+                exchange_request["sender_id"],
+                "Exchange Request Rejected",
+                (
+                    f"{session.get('full_name', 'The user')} rejected your "
+                    f"exchange request for {exchange_request['skill_offered']} "
+                    f"and {exchange_request['skill_requested']}."
+                ),
+                "Request Rejected"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Exchange request rejected."
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error rejecting exchange request")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to reject the exchange request."
+        }), 500
+
+
+# --------------------------------------------------
+# API: CANCEL OUTGOING EXCHANGE REQUEST
+# --------------------------------------------------
+
+@app.route(
+    "/api/requests/<int:request_id>/cancel",
+    methods=["POST"]
+)
+@login_required
+def cancel_exchange_request(request_id):
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            exchange_request = connection.execute(
+                text("""
+                    SELECT
+                        request_id,
+                        sender_id,
+                        receiver_id,
+                        skill_offered,
+                        skill_requested,
+                        status
+                    FROM exchange_requests
+                    WHERE request_id = :request_id
+                    FOR UPDATE
+                """),
+                {"request_id": request_id}
+            ).mappings().first()
+
+            if not exchange_request:
+                return jsonify({
+                    "success": False,
+                    "message": "Exchange request not found."
+                }), 404
+
+            if exchange_request["sender_id"] != user_id:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not allowed to cancel this request."
+                }), 403
+
+            if exchange_request["status"] != "Pending":
+                return jsonify({
+                    "success": False,
+                    "message": "Only pending requests can be cancelled."
+                }), 409
+
+            connection.execute(
+                text("""
+                    UPDATE exchange_requests
+                    SET status = 'Cancelled'
+                    WHERE request_id = :request_id
+                """),
+                {"request_id": request_id}
+            )
+
+            create_notification(
+                connection,
+                exchange_request["receiver_id"],
+                "Exchange Request Cancelled",
+                (
+                    f"{session.get('full_name', 'The user')} cancelled "
+                    f"their exchange request for "
+                    f"{exchange_request['skill_offered']} and "
+                    f"{exchange_request['skill_requested']}."
+                ),
+                "Request Cancelled"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Exchange request cancelled successfully."
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error cancelling exchange request")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to cancel the exchange request."
+        }), 500
+
+
+# --------------------------------------------------
+# API: GET SCHEDULED SESSIONS
+# --------------------------------------------------
+
+@app.route("/api/sessions", methods=["GET"])
+@login_required
+def get_sessions():
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            sessions = connection.execute(
+                text("""
+                    SELECT
+                        s.session_id,
+                        s.request_id,
+                        s.teacher_id,
+                        s.learner_id,
+                        teacher.full_name AS teacher_name,
+                        learner.full_name AS learner_name,
+
+                        CASE
+                            WHEN s.teacher_id = er.sender_id
+                                THEN er.skill_offered
+                            ELSE er.skill_requested
+                        END AS skill_taught,
+
+                        s.session_date,
+                        s.start_time,
+                        s.duration_minutes,
+                        s.session_mode,
+                        s.session_status,
+                        s.teacher_confirmed,
+                        s.learner_confirmed,
+                        s.credits_transferred,
+                        s.created_at
+
+                    FROM sessions s
+
+                    JOIN users teacher
+                        ON teacher.user_id = s.teacher_id
+
+                    JOIN users learner
+                        ON learner.user_id = s.learner_id
+
+                    JOIN exchange_requests er
+                        ON er.request_id = s.request_id
+
+                    WHERE s.teacher_id = :user_id
+                       OR s.learner_id = :user_id
+
+                    ORDER BY
+                        s.session_date DESC,
+                        s.start_time DESC,
+                        s.session_id DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+        serialized_sessions = []
+
+        for item in sessions:
+
+            session_item = dict(item)
+
+            for field in ["session_date", "start_time", "created_at"]:
+
+                if session_item.get(field):
+                    session_item[field] = session_item[field].isoformat()
+
+            serialized_sessions.append(session_item)
+
+        return jsonify({
+            "success": True,
+            "count": len(serialized_sessions),
+            "sessions": serialized_sessions
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error loading sessions")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load your sessions."
+        }), 500
+
+
+# --------------------------------------------------
+# API: SCHEDULE A SESSION
+# --------------------------------------------------
+
+@app.route("/api/sessions", methods=["POST"])
+@login_required
+def schedule_session():
+
+    current_user_id = session["user_id"]
+
+    data = request.get_json(silent=True) or {}
+
+    request_id = data.get("request_id")
+    teacher_id = data.get("teacher_id")
+    session_date_input = str(data.get("session_date", "")).strip()
+    start_time_input = str(data.get("start_time", "")).strip()
+    duration_input = data.get("duration_minutes")
+    session_mode = str(data.get("session_mode", "")).strip()
+
+    try:
+        request_id = int(request_id)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please provide a valid exchange request ID."
+        }), 400
+
+    try:
+        teacher_id = int(teacher_id)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please select a valid teacher."
+        }), 400
+
+    try:
+        scheduled_date = date.fromisoformat(session_date_input)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please provide a valid session date in YYYY-MM-DD format."
+        }), 400
+
+    if scheduled_date < date.today():
+        return jsonify({
+            "success": False,
+            "message": "A session cannot be scheduled for a past date."
+        }), 400
+
+    try:
+        scheduled_time = time.fromisoformat(start_time_input)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please provide a valid session start time."
+        }), 400
+
+    try:
+        duration_minutes = int(duration_input)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please provide a valid session duration."
+        }), 400
+
+    if duration_minutes < 15 or duration_minutes > 240:
+        return jsonify({
+            "success": False,
+            "message": "Session duration must be between 15 and 240 minutes."
+        }), 400
+
+    if session_mode not in ["Online", "Offline"]:
+        return jsonify({
+            "success": False,
+            "message": "Session mode must be Online or Offline."
+        }), 400
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            exchange_request = connection.execute(
+                text("""
+                    SELECT
+                        request_id,
+                        sender_id,
+                        receiver_id,
+                        skill_offered,
+                        skill_requested,
+                        status
+                    FROM exchange_requests
+                    WHERE request_id = :request_id
+                    FOR UPDATE
+                """),
+                {"request_id": request_id}
+            ).mappings().first()
+
+            if not exchange_request:
+                return jsonify({
+                    "success": False,
+                    "message": "Exchange request not found."
+                }), 404
+
+            if exchange_request["status"] != "Accepted":
+                return jsonify({
+                    "success": False,
+                    "message": "Only accepted exchange requests can be scheduled."
+                }), 409
+
+            sender_id = exchange_request["sender_id"]
+            receiver_id = exchange_request["receiver_id"]
+
+            if current_user_id not in [sender_id, receiver_id]:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not a participant in this exchange."
+                }), 403
+
+            if teacher_id == sender_id:
+
+                learner_id = receiver_id
+                skill_taught = exchange_request["skill_offered"]
+
+            elif teacher_id == receiver_id:
+
+                learner_id = sender_id
+                skill_taught = exchange_request["skill_requested"]
+
+            else:
+
+                return jsonify({
+                    "success": False,
+                    "message": "The selected teacher must be one of the exchange participants."
+                }), 400
+
+            # A user with zero credits may still teach.
+            # However, they cannot be scheduled as the learner.
+
+            connection.execute(
+                text("""
+                    SELECT user_id
+                    FROM users
+                    WHERE user_id = :learner_id
+                    FOR UPDATE
+                """),
+                {"learner_id": learner_id}
+            ).first()
+
+            learner_balance = get_credit_balance(
+                connection,
+                learner_id
+            )
+
+            reserved_credits = get_reserved_credits(
+                connection,
+                learner_id
+            )
+
+            available_credits = learner_balance - reserved_credits
+
+            if available_credits < 1:
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "You need at least 1 available credit to schedule "
+                        "a learning session. Your balance is zero or your "
+                        "available credit is already reserved for another "
+                        "scheduled session. You can still teach other users "
+                        "to earn credits."
+                    ),
+                    "credit_balance": learner_balance,
+                    "reserved_credits": reserved_credits
+                }), 403
+
+            teacher_has_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :teacher_id
+                      AND skill_type = 'Teach'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_name))
+                    LIMIT 1
+                """),
+                {
+                    "teacher_id": teacher_id,
+                    "skill_name": skill_taught
+                }
+            ).first()
+
+            learner_has_skill = connection.execute(
+                text("""
+                    SELECT skill_id
+                    FROM skills
+                    WHERE user_id = :learner_id
+                      AND skill_type = 'Learn'
+                      AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_name))
+                    LIMIT 1
+                """),
+                {
+                    "learner_id": learner_id,
+                    "skill_name": skill_taught
+                }
+            ).first()
+
+            if not teacher_has_skill or not learner_has_skill:
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "The selected teaching direction is no longer "
+                        "supported by the participants' current skills."
+                    )
+                }), 409
+
+            existing_session = connection.execute(
+                text("""
+                    SELECT session_id, session_status
+                    FROM sessions
+                    WHERE request_id = :request_id
+                      AND teacher_id = :teacher_id
+                      AND learner_id = :learner_id
+                      AND session_status != 'Cancelled'
+                    LIMIT 1
+                """),
+                {
+                    "request_id": request_id,
+                    "teacher_id": teacher_id,
+                    "learner_id": learner_id
+                }
+            ).mappings().first()
+
+            if existing_session:
+                return jsonify({
+                    "success": False,
+                    "message": (
+                        "A session for this teaching direction already exists."
+                    ),
+                    "session_id": existing_session["session_id"],
+                    "session_status": existing_session["session_status"]
+                }), 409
+
+            result = connection.execute(
+                text("""
+                    INSERT INTO sessions
+                    (
+                        request_id,
+                        teacher_id,
+                        learner_id,
+                        session_date,
+                        start_time,
+                        duration_minutes,
+                        session_mode,
+                        session_status,
+                        teacher_confirmed,
+                        learner_confirmed,
+                        credits_transferred
+                    )
+                    VALUES
+                    (
+                        :request_id,
+                        :teacher_id,
+                        :learner_id,
+                        :session_date,
+                        :start_time,
+                        :duration_minutes,
+                        :session_mode,
+                        'Scheduled',
+                        0,
+                        0,
+                        0.00
+                    )
+                """),
+                {
+                    "request_id": request_id,
+                    "teacher_id": teacher_id,
+                    "learner_id": learner_id,
+                    "session_date": scheduled_date,
+                    "start_time": scheduled_time,
+                    "duration_minutes": duration_minutes,
+                    "session_mode": session_mode
+                }
+            )
+
+            new_session_id = result.lastrowid
+
+            other_user_id = (
+                learner_id
+                if current_user_id == teacher_id
+                else teacher_id
+            )
+
+            create_notification(
+                connection,
+                other_user_id,
+                "New Session Scheduled",
+                (
+                    f"{session.get('full_name', 'Your exchange partner')} "
+                    f"scheduled a {session_mode.lower()} session for "
+                    f"{skill_taught} on {scheduled_date.isoformat()} "
+                    f"at {scheduled_time.strftime('%H:%M')}."
+                ),
+                "Session Scheduled"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Session scheduled successfully.",
+            "session_id": new_session_id,
+            "request_id": request_id,
+            "teacher_id": teacher_id,
+            "learner_id": learner_id,
+            "skill_taught": skill_taught,
+            "session_date": scheduled_date.isoformat(),
+            "start_time": scheduled_time.strftime("%H:%M:%S"),
+            "duration_minutes": duration_minutes,
+            "session_mode": session_mode,
+            "session_status": "Scheduled"
+        }), 201
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error scheduling session")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to schedule the session."
+        }), 500
+
+
+# --------------------------------------------------
+# API: CONFIRM SESSION COMPLETION
+# --------------------------------------------------
+
+@app.route(
+    "/api/sessions/<int:session_id>/confirm",
+    methods=["POST"]
+)
+@login_required
+def confirm_session_completion(session_id):
+
+    current_user_id = session["user_id"]
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            scheduled_session = connection.execute(
+                text("""
+                    SELECT
+                        session_id,
+                        teacher_id,
+                        learner_id,
+                        duration_minutes,
+                        session_status,
+                        teacher_confirmed,
+                        learner_confirmed,
+                        credits_transferred
+                    FROM sessions
+                    WHERE session_id = :session_id
+                    FOR UPDATE
+                """),
+                {"session_id": session_id}
+            ).mappings().first()
+
+            if not scheduled_session:
+                return jsonify({
+                    "success": False,
+                    "message": "Session not found."
+                }), 404
+
+            teacher_id = scheduled_session["teacher_id"]
+            learner_id = scheduled_session["learner_id"]
+
+            if current_user_id not in [teacher_id, learner_id]:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not a participant in this session."
+                }), 403
+
+            if scheduled_session["session_status"] == "Completed":
+                return jsonify({
+                    "success": False,
+                    "message": "This session has already been completed.",
+                    "credits_transferred": float(
+                        scheduled_session["credits_transferred"] or 0
+                    )
+                }), 409
+
+            if scheduled_session["session_status"] == "Cancelled":
+                return jsonify({
+                    "success": False,
+                    "message": "A cancelled session cannot be completed."
+                }), 409
+
+            if current_user_id == teacher_id:
+
+                if scheduled_session["teacher_confirmed"]:
+                    return jsonify({
+                        "success": False,
+                        "message": "You have already confirmed this session."
+                    }), 409
+
+                teacher_will_confirm = True
+                learner_will_confirm = bool(
+                    scheduled_session["learner_confirmed"]
+                )
+
+            else:
+
+                if scheduled_session["learner_confirmed"]:
+                    return jsonify({
+                        "success": False,
+                        "message": "You have already confirmed this session."
+                    }), 409
+
+                teacher_will_confirm = bool(
+                    scheduled_session["teacher_confirmed"]
+                )
+                learner_will_confirm = True
+
+            if not (
+                teacher_will_confirm and learner_will_confirm
+            ):
+
+                if current_user_id == teacher_id:
+
+                    connection.execute(
+                        text("""
+                            UPDATE sessions
+                            SET teacher_confirmed = 1
+                            WHERE session_id = :session_id
+                        """),
+                        {"session_id": session_id}
+                    )
+
+                    other_user_id = learner_id
+
+                else:
+
+                    connection.execute(
+                        text("""
+                            UPDATE sessions
+                            SET learner_confirmed = 1
+                            WHERE session_id = :session_id
+                        """),
+                        {"session_id": session_id}
+                    )
+
+                    other_user_id = teacher_id
+
+                create_notification(
+                    connection,
+                    other_user_id,
+                    "Session Completion Confirmation",
+                    (
+                        f"{session.get('full_name', 'Your exchange partner')} "
+                        f"confirmed that session #{session_id} is complete. "
+                        "Please confirm the session too."
+                    ),
+                    "Session Confirmation"
+                )
+
+                return jsonify({
+                    "success": True,
+                    "completed": False,
+                    "message": (
+                        "Your confirmation has been saved. "
+                        "Waiting for the other participant to confirm."
+                    ),
+                    "teacher_confirmed": teacher_will_confirm,
+                    "learner_confirmed": learner_will_confirm
+                })
+
+            duration_minutes = int(
+                scheduled_session["duration_minutes"]
+            )
+
+            credits_to_transfer = (
+                1.00 if duration_minutes >= 60 else 0.00
+            )
+
+            if credits_to_transfer > 0:
+
+                connection.execute(
+                    text("""
+                        SELECT user_id
+                        FROM users
+                        WHERE user_id = :learner_id
+                        FOR UPDATE
+                    """),
+                    {"learner_id": learner_id}
+                ).first()
+
+                learner_balance = get_credit_balance(
+                    connection,
+                    learner_id
+                )
+
+                if learner_balance < credits_to_transfer:
+                    return jsonify({
+                        "success": False,
+                        "message": (
+                            "The learner does not have enough credits "
+                            "to complete the credit transfer. Please "
+                            "contact the administrator."
+                        )
+                    }), 409
+
+                connection.execute(
+                    text("""
+                        INSERT INTO credit_transactions
+                        (
+                            user_id,
+                            session_id,
+                            transaction_type,
+                            credits,
+                            description
+                        )
+                        VALUES
+                        (
+                            :user_id,
+                            :session_id,
+                            'Spent',
+                            1.00,
+                            'Credit spent for completed learning session'
+                        )
+                    """),
+                    {
+                        "user_id": learner_id,
+                        "session_id": session_id
+                    }
+                )
+
+                connection.execute(
+                    text("""
+                        INSERT INTO credit_transactions
+                        (
+                            user_id,
+                            session_id,
+                            transaction_type,
+                            credits,
+                            description
+                        )
+                        VALUES
+                        (
+                            :user_id,
+                            :session_id,
+                            'Earned',
+                            1.00,
+                            'Credit earned for teaching a completed session'
+                        )
+                    """),
+                    {
+                        "user_id": teacher_id,
+                        "session_id": session_id
+                    }
+                )
+
+            connection.execute(
+                text("""
+                    UPDATE sessions
+                    SET session_status = 'Completed',
+                        teacher_confirmed = 1,
+                        learner_confirmed = 1,
+                        credits_transferred = :credits_transferred
+                    WHERE session_id = :session_id
+                """),
+                {
+                    "session_id": session_id,
+                    "credits_transferred": credits_to_transfer
+                }
+            )
+
+            if credits_to_transfer > 0:
+
+                completion_message = (
+                    f"Session #{session_id} has been completed. "
+                    "One credit has been transferred from the learner "
+                    "to the teacher."
+                )
+
+            else:
+
+                completion_message = (
+                    f"Session #{session_id} has been completed. "
+                    "No credits were transferred because the session "
+                    "was shorter than 60 minutes."
+                )
+
+            create_notification(
+                connection,
+                teacher_id,
+                "Session Completed",
+                completion_message,
+                "Session Completed"
+            )
+
+            create_notification(
+                connection,
+                learner_id,
+                "Session Completed",
+                completion_message,
+                "Session Completed"
+            )
+
+        return jsonify({
+            "success": True,
+            "completed": True,
+            "message": completion_message,
+            "session_id": session_id,
+            "duration_minutes": duration_minutes,
+            "credits_transferred": credits_to_transfer
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception(
+            "Error confirming session completion"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to confirm session completion."
+        }), 500
+
+
+# --------------------------------------------------
+# API: CANCEL A SCHEDULED SESSION
+# --------------------------------------------------
+
+@app.route(
+    "/api/sessions/<int:session_id>/cancel",
+    methods=["POST"]
+)
+@login_required
+def cancel_scheduled_session(session_id):
+
+    current_user_id = session["user_id"]
+
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason", "")).strip()
+
+    if len(reason) > 500:
+        return jsonify({
+            "success": False,
+            "message": "Cancellation reason cannot exceed 500 characters."
+        }), 400
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            scheduled_session = connection.execute(
+                text("""
+                    SELECT
+                        session_id,
+                        teacher_id,
+                        learner_id,
+                        session_status,
+                        duration_minutes,
+                        credits_transferred
+                    FROM sessions
+                    WHERE session_id = :session_id
+                    FOR UPDATE
+                """),
+                {"session_id": session_id}
+            ).mappings().first()
+
+            if not scheduled_session:
+                return jsonify({
+                    "success": False,
+                    "message": "Session not found."
+                }), 404
+
+            teacher_id = scheduled_session["teacher_id"]
+            learner_id = scheduled_session["learner_id"]
+
+            if current_user_id not in [teacher_id, learner_id]:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not a participant in this session."
+                }), 403
+
+            if scheduled_session["session_status"] == "Completed":
+                return jsonify({
+                    "success": False,
+                    "message": "A completed session cannot be cancelled."
+                }), 409
+
+            if scheduled_session["session_status"] == "Cancelled":
+                return jsonify({
+                    "success": False,
+                    "message": "This session has already been cancelled."
+                }), 409
+
+            connection.execute(
+                text("""
+                    UPDATE sessions
+                    SET session_status = 'Cancelled'
+                    WHERE session_id = :session_id
+                      AND session_status = 'Scheduled'
+                """),
+                {"session_id": session_id}
+            )
+
+            cancelling_user_name = session.get(
+                "full_name", "Your exchange partner"
+            )
+
+            cancellation_message = (
+                f"{cancelling_user_name} cancelled session #{session_id}."
+            )
+
+            if reason:
+                cancellation_message += f" Reason: {reason}"
+
+            create_notification(
+                connection,
+                teacher_id,
+                "Session Cancelled",
+                cancellation_message,
+                "Session Cancelled"
+            )
+
+            create_notification(
+                connection,
+                learner_id,
+                "Session Cancelled",
+                cancellation_message,
+                "Session Cancelled"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": (
+                "Session cancelled successfully. "
+                "Any reserved learning credit is now available again."
+            ),
+            "session_id": session_id,
+            "session_status": "Cancelled",
+            "refund_required": False
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error cancelling scheduled session")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to cancel the session."
+        }), 500
+
+
+# --------------------------------------------------
+# API: SUBMIT A SESSION REVIEW
+# --------------------------------------------------
+
+@app.route(
+    "/api/sessions/<int:session_id>/reviews",
+    methods=["POST"]
+)
+@login_required
+def submit_session_review(session_id):
+
+    reviewer_id = session["user_id"]
+    data = request.get_json(silent=True) or {}
+
+    rating_input = data.get("rating")
+    feedback = str(data.get("feedback") or "").strip()
+
+    try:
+        rating = int(rating_input)
+    except (TypeError, ValueError):
+        return jsonify({
+            "success": False,
+            "message": "Please provide a rating from 1 to 5."
+        }), 400
+
+    if rating < 1 or rating > 5:
+        return jsonify({
+            "success": False,
+            "message": "Rating must be between 1 and 5 stars."
+        }), 400
+
+    if len(feedback) > 2000:
+        return jsonify({
+            "success": False,
+            "message": "Feedback cannot exceed 2000 characters."
+        }), 400
+
+    try:
+
+        with db.engine.begin() as connection:
+
+            # Lock the session row to prevent duplicate reviews
+            # from simultaneous requests by the same participant.
+
+            completed_session = connection.execute(
+                text("""
+                    SELECT
+                        session_id,
+                        teacher_id,
+                        learner_id,
+                        session_status
+                    FROM sessions
+                    WHERE session_id = :session_id
+                    FOR UPDATE
+                """),
+                {"session_id": session_id}
+            ).mappings().first()
+
+            if not completed_session:
+                return jsonify({
+                    "success": False,
+                    "message": "Session not found."
+                }), 404
+
+            teacher_id = completed_session["teacher_id"]
+            learner_id = completed_session["learner_id"]
+
+            if reviewer_id not in [teacher_id, learner_id]:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not a participant in this session."
+                }), 403
+
+            if completed_session["session_status"] != "Completed":
+                return jsonify({
+                    "success": False,
+                    "message": "You can review only completed sessions."
+                }), 409
+
+            # Automatically identify the person being reviewed.
+
+            reviewee_id = (
+                learner_id if reviewer_id == teacher_id
+                else teacher_id
+            )
+
+            existing_review = connection.execute(
+                text("""
+                    SELECT review_id
+                    FROM reviews
+                    WHERE session_id = :session_id
+                      AND reviewer_id = :reviewer_id
+                    LIMIT 1
+                """),
+                {
+                    "session_id": session_id,
+                    "reviewer_id": reviewer_id
+                }
+            ).first()
+
+            if existing_review:
+                return jsonify({
+                    "success": False,
+                    "message": "You have already reviewed this session."
+                }), 409
+
+            result = connection.execute(
+                text("""
+                    INSERT INTO reviews
+                    (
+                        session_id,
+                        reviewer_id,
+                        reviewee_id,
+                        rating,
+                        feedback
+                    )
+                    VALUES
+                    (
+                        :session_id,
+                        :reviewer_id,
+                        :reviewee_id,
+                        :rating,
+                        :feedback
+                    )
+                """),
+                {
+                    "session_id": session_id,
+                    "reviewer_id": reviewer_id,
+                    "reviewee_id": reviewee_id,
+                    "rating": rating,
+                    "feedback": feedback or None
+                }
+            )
+
+            review_id = result.lastrowid
+
+            reviewer_name = session.get(
+                "full_name", "Your exchange partner"
+            )
+
+            create_notification(
+                connection,
+                reviewee_id,
+                "New Session Review",
+                (
+                    f"{reviewer_name} submitted a {rating}-star "
+                    f"review for session #{session_id}."
+                ),
+                "New Review"
+            )
+
+        return jsonify({
+            "success": True,
+            "message": "Your rating and feedback have been submitted.",
+            "review_id": review_id,
+            "session_id": session_id,
+            "reviewer_id": reviewer_id,
+            "reviewee_id": reviewee_id,
+            "rating": rating,
+            "feedback": feedback
+        }), 201
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error submitting session review")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to submit your review. Please try again."
+        }), 500
+
+
+# --------------------------------------------------
+# API: GET REVIEWS FOR A SESSION
+# --------------------------------------------------
+
+@app.route(
+    "/api/sessions/<int:session_id>/reviews",
+    methods=["GET"]
+)
+@login_required
+def get_session_reviews(session_id):
+
+    current_user_id = session["user_id"]
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            scheduled_session = connection.execute(
+                text("""
+                    SELECT
+                        session_id,
+                        teacher_id,
+                        learner_id,
+                        session_status
+                    FROM sessions
+                    WHERE session_id = :session_id
+                """),
+                {"session_id": session_id}
+            ).mappings().first()
+
+            if not scheduled_session:
+                return jsonify({
+                    "success": False,
+                    "message": "Session not found."
+                }), 404
+
+            if current_user_id not in [
+                scheduled_session["teacher_id"],
+                scheduled_session["learner_id"]
+            ]:
+                return jsonify({
+                    "success": False,
+                    "message": "You are not a participant in this session."
+                }), 403
+
+            reviews = connection.execute(
+                text("""
+                    SELECT
+                        r.review_id,
+                        r.session_id,
+                        r.reviewer_id,
+                        reviewer.full_name AS reviewer_name,
+                        r.reviewee_id,
+                        reviewee.full_name AS reviewee_name,
+                        r.rating,
+                        r.feedback,
+                        r.created_at
+                    FROM reviews r
+                    JOIN users reviewer
+                        ON reviewer.user_id = r.reviewer_id
+                    JOIN users reviewee
+                        ON reviewee.user_id = r.reviewee_id
+                    WHERE r.session_id = :session_id
+                    ORDER BY r.created_at DESC, r.review_id DESC
+                """),
+                {"session_id": session_id}
+            ).mappings().all()
+
+            my_review = connection.execute(
+                text("""
+                    SELECT review_id
+                    FROM reviews
+                    WHERE session_id = :session_id
+                      AND reviewer_id = :reviewer_id
+                    LIMIT 1
+                """),
+                {
+                    "session_id": session_id,
+                    "reviewer_id": current_user_id
+                }
+            ).first()
+
+        serialized_reviews = []
+
+        for review in reviews:
+            item = dict(review)
+
+            if item.get("created_at"):
+                item["created_at"] = item["created_at"].isoformat()
+
+            serialized_reviews.append(item)
+
+        return jsonify({
+            "success": True,
+            "session_id": session_id,
+            "session_status": scheduled_session["session_status"],
+            "already_reviewed": my_review is not None,
+            "reviews": serialized_reviews
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error loading session reviews")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load session reviews."
+        }), 500
+
+
+# --------------------------------------------------
+# API: GET A USER'S RECEIVED REVIEWS AND AVERAGE RATING
+# --------------------------------------------------
+
+@app.route(
+    "/api/users/<int:user_id>/reviews",
+    methods=["GET"]
+)
+@login_required
+def get_user_reviews(user_id):
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            reviewed_user = connection.execute(
+                text("""
+                    SELECT user_id, full_name
+                    FROM users
+                    WHERE user_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).mappings().first()
+
+            if not reviewed_user:
+                return jsonify({
+                    "success": False,
+                    "message": "User not found."
+                }), 404
+
+            rating_summary = connection.execute(
+                text("""
+                    SELECT
+                        COUNT(*) AS total_reviews,
+                        COALESCE(AVG(rating), 0) AS average_rating
+                    FROM reviews
+                    WHERE reviewee_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).mappings().first()
+
+            reviews = connection.execute(
+                text("""
+                    SELECT
+                        r.review_id,
+                        r.session_id,
+                        r.reviewer_id,
+                        reviewer.full_name AS reviewer_name,
+                        r.rating,
+                        r.feedback,
+                        r.created_at
+                    FROM reviews r
+                    JOIN users reviewer
+                        ON reviewer.user_id = r.reviewer_id
+                    WHERE r.reviewee_id = :user_id
+                    ORDER BY r.created_at DESC, r.review_id DESC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+        serialized_reviews = []
+
+        for review in reviews:
+            item = dict(review)
+
+            if item.get("created_at"):
+                item["created_at"] = item["created_at"].isoformat()
+
+            serialized_reviews.append(item)
+
+        return jsonify({
+            "success": True,
+            "user_id": user_id,
+            "full_name": reviewed_user["full_name"],
+            "total_reviews": int(rating_summary["total_reviews"] or 0),
+            "average_rating": round(
+                float(rating_summary["average_rating"] or 0), 2
+            ),
+            "reviews": serialized_reviews
+        })
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error loading user reviews")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load user reviews."
+        }), 500
 
 
 # --------------------------------------------------
@@ -869,17 +3000,6 @@ def file_too_large(error):
         return redirect(url_for("profile"))
 
     return redirect(url_for("home"))
-
-
-# --------------------------------------------------
-# MATCHES
-# --------------------------------------------------
-
-@app.route("/matches")
-@login_required
-def matches():
-
-    return render_template("matches.html")
 
 
 # --------------------------------------------------
