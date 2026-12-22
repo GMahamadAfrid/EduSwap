@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -60,6 +61,31 @@
         .nav-links a:hover,
         .nav-links a.active {
             color: #e5b65b;
+        }
+
+        /* NOTIFICATION NAVIGATION */
+        .notification-nav {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .notification-badge {
+            display: none;
+            background: #e5b65b;
+            color: #34483c;
+            min-width: 19px;
+            height: 19px;
+            padding: 2px 5px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .notification-badge.visible {
+            display: inline-block;
         }
 
         /* MAIN */
@@ -154,6 +180,11 @@
 
         .gold-button:hover {
             background: #f0c875;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         /* PROFILE COMPLETION */
@@ -294,7 +325,7 @@
             font-size: 12px;
         }
 
-        /* COLOURFUL LEARNING PROGRESS TRACKER */
+        /* LEARNING PROGRESS TRACKER */
         .progress-overview {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -575,6 +606,100 @@
             line-height: 1.5;
         }
 
+        /* NOTIFICATIONS */
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .notification-header h2 {
+            margin-bottom: 0;
+        }
+
+        .notification-list {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 10px;
+            border-bottom: 1px solid #eee9dc;
+            border-left: 3px solid transparent;
+        }
+
+        .notification-item.unread {
+            background: #fffaf0;
+            border-left-color: #e5b65b;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-content h3 {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .notification-content p {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-time {
+            display: block;
+            color: #999;
+            font-size: 10px;
+            margin-top: 7px;
+        }
+
+        .notification-read-button {
+            background: #e5b65b;
+            color: #34483c;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .notification-read-button:hover {
+            background: #f0c875;
+        }
+
+        .notification-empty,
+        .notification-loading,
+        .notification-error {
+            padding: 20px 10px;
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .notification-error {
+            color: #b23b3b;
+        }
+
+        .notification-status {
+            color: #777;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
         .note {
             color: #999;
             font-size: 11px;
@@ -635,6 +760,10 @@
             .activity-item {
                 align-items: flex-start;
             }
+
+            .notification-item {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -649,7 +778,17 @@
             <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
             <a href="{{ url_for('profile') }}">My Profile</a>
             <a href="{{ url_for('matches') }}">My Matches</a>
-            <a href="{{ url_for('home') }}">Logout</a>
+
+            <a href="#notifications-section" class="notification-nav">
+                🔔 Notifications
+                <span
+                    id="notification-badge"
+                    class="notification-badge"
+                    aria-live="polite"
+                >0</span>
+            </a>
+
+            <a href="{{ url_for('logout') }}">Logout</a>
         </nav>
     </header>
 
@@ -738,7 +877,7 @@
             </p>
         </section>
 
-        <!-- COLOURFUL LEARNING PROGRESS TRACKER -->
+        <!-- LEARNING PROGRESS TRACKER -->
         <section class="card">
 
             <h2 class="section-title">📊 My Learning Progress</h2>
@@ -748,7 +887,6 @@
                 and progress across different skills.
             </p>
 
-            <!-- FOUR PROGRESS STATISTICS -->
             <div class="progress-overview">
 
                 <div class="progress-stat stat-blue">
@@ -781,7 +919,6 @@
 
             </div>
 
-            <!-- SKILL AND GOAL GRAPHS -->
             <div class="graph-grid">
 
                 <div class="graph-box">
@@ -800,7 +937,6 @@
 
             </div>
 
-            <!-- WEEKLY ACTIVITY GRAPH -->
             <div class="graph-box graph-full">
                 <h3>📈 Weekly Learning Activity</h3>
                 <div class="graph-container">
@@ -1056,7 +1192,7 @@
             </div>
         </section>
 
-        <!-- COMMUNITY -->
+        <!-- COMMUNITY AND NOTIFICATIONS -->
         <div class="two-column">
 
             <section class="card">
@@ -1075,25 +1211,36 @@
                 <p class="note">Illustrative community updates.</p>
             </section>
 
-            <section class="card">
-                <h2 class="section-title">🔔 Notifications</h2>
+            <!-- REAL NOTIFICATIONS -->
+            <section class="card" id="notifications-section">
 
-                <div class="activity-item">
-                    <div>
-                        <strong>Welcome to EduSwap!</strong>
-                        <p>Start exploring skills and connecting with members.</p>
+                <div class="notification-header">
+                    <h2 class="section-title">🔔 Notifications</h2>
+
+                    <button
+                        type="button"
+                        class="gold-button"
+                        id="mark-all-read-button"
+                        onclick="markAllNotificationsRead()"
+                    >
+                        Mark all as read
+                    </button>
+                </div>
+
+                <p class="notification-status" id="notification-status">
+                    Loading notifications...
+                </p>
+
+                <div
+                    class="notification-list"
+                    id="notification-list"
+                    aria-live="polite"
+                >
+                    <div class="notification-loading">
+                        Loading your notifications...
                     </div>
                 </div>
 
-                <div class="activity-item">
-                    <div>
-                        <strong>Complete Your Profile</strong>
-                        <p>Add your skills and interests to improve your matches.</p>
-                    </div>
-                    <a href="{{ url_for('profile') }}" class="gold-button">
-                        View Profile
-                    </a>
-                </div>
             </section>
 
         </div>
@@ -1153,7 +1300,6 @@
 
                 datasets: [{
                     label: "Completion",
-
                     data: [65, 35, 80, 50],
 
                     backgroundColor: [
@@ -1258,7 +1404,6 @@
 
                 datasets: [{
                     label: "Learning Hours",
-
                     data: [2, 4, 3, 6, 5, 8],
 
                     borderColor: "#7B61FF",
@@ -1312,16 +1457,12 @@
         function showAiMessage() {
 
             const question = document.getElementById("ai-question").value.trim();
-
             const message = document.getElementById("ai-message");
 
             if (question === "") {
-
                 message.textContent =
                     "Please enter what you would like to learn.";
-
             } else {
-
                 message.textContent =
                     "Thanks for sharing your learning goal! The AI recommendation " +
                     "system will be connected after database and AI integration.";
@@ -1329,6 +1470,362 @@
 
             message.style.display = "block";
         }
+
+
+        // =====================================
+        // NOTIFICATION SYSTEM
+        // =====================================
+
+        const notificationList =
+            document.getElementById("notification-list");
+
+        const notificationBadge =
+            document.getElementById("notification-badge");
+
+        const notificationStatus =
+            document.getElementById("notification-status");
+
+        const markAllReadButton =
+            document.getElementById("mark-all-read-button");
+
+
+        // Format notification date and time.
+        function formatNotificationDate(dateValue) {
+
+            if (!dateValue) {
+                return "";
+            }
+
+            const date = new Date(dateValue);
+
+            if (isNaN(date.getTime())) {
+                return "";
+            }
+
+            return date.toLocaleString();
+        }
+
+
+        // Update unread notification badge.
+        async function loadUnreadNotificationCount() {
+
+            try {
+
+                const response = await fetch(
+                    "/api/notifications/unread-count"
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load unread count."
+                    );
+                }
+
+                const count = Number(data.unread_count) || 0;
+
+                notificationBadge.textContent =
+                    count > 99 ? "99+" : count;
+
+                notificationBadge.classList.toggle(
+                    "visible",
+                    count > 0
+                );
+
+                markAllReadButton.disabled = count === 0;
+
+            } catch (error) {
+
+                console.error(
+                    "Notification count error:",
+                    error
+                );
+
+            }
+        }
+
+
+        // Display notifications on the dashboard.
+        async function loadNotifications() {
+
+            notificationList.innerHTML = `
+                <div class="notification-loading">
+                    Loading your notifications...
+                </div>
+            `;
+
+            notificationStatus.textContent =
+                "Loading notifications...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/notifications"
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to load notifications."
+                    );
+                }
+
+                notificationList.innerHTML = "";
+
+                const notifications = data.notifications || [];
+
+                if (notifications.length === 0) {
+
+                    notificationList.innerHTML = `
+                        <div class="notification-empty">
+                            <div style="font-size:28px;margin-bottom:8px;">
+                                🔔
+                            </div>
+                            <strong>No notifications yet.</strong>
+                            <p style="margin-top:6px;">
+                                New updates will appear here.
+                            </p>
+                        </div>
+                    `;
+
+                    notificationStatus.textContent =
+                        "You have no notifications.";
+
+                    await loadUnreadNotificationCount();
+
+                    return;
+                }
+
+                notifications.forEach(function(notification) {
+
+                    const item = document.createElement("div");
+
+                    item.className = "notification-item";
+
+                    const isRead =
+                        notification.is_read === true ||
+                        notification.is_read === 1;
+
+                    if (!isRead) {
+                        item.classList.add("unread");
+                    }
+
+                    // Notification content
+                    const content = document.createElement("div");
+
+                    content.className = "notification-content";
+
+                    const title = document.createElement("h3");
+
+                    title.textContent =
+                        notification.title || "Notification";
+
+                    const message = document.createElement("p");
+
+                    message.textContent =
+                        notification.message || "";
+
+                    const time = document.createElement("span");
+
+                    time.className = "notification-time";
+
+                    time.textContent =
+                        formatNotificationDate(
+                            notification.created_at
+                        );
+
+                    content.appendChild(title);
+                    content.appendChild(message);
+                    content.appendChild(time);
+
+                    item.appendChild(content);
+
+                    // Show mark-as-read button only for unread notifications.
+                    if (!isRead) {
+
+                        const readButton =
+                            document.createElement("button");
+
+                        readButton.type = "button";
+
+                        readButton.className =
+                            "notification-read-button";
+
+                        readButton.textContent = "Mark as read";
+
+                        readButton.addEventListener(
+                            "click",
+                            function() {
+                                markNotificationRead(
+                                    notification.notification_id,
+                                    readButton
+                                );
+                            }
+                        );
+
+                        item.appendChild(readButton);
+
+                    } else {
+
+                        const readLabel =
+                            document.createElement("span");
+
+                        readLabel.className = "status confirmed";
+
+                        readLabel.textContent = "Read";
+
+                        item.appendChild(readLabel);
+
+                    }
+
+                    notificationList.appendChild(item);
+
+                });
+
+                notificationStatus.textContent =
+                    notifications.length + " notification(s) displayed.";
+
+                await loadUnreadNotificationCount();
+
+            } catch (error) {
+
+                console.error(
+                    "Notification loading error:",
+                    error
+                );
+
+                notificationList.innerHTML = `
+                    <div class="notification-error">
+                        Unable to load notifications.
+                        Please refresh the page and try again.
+                    </div>
+                `;
+
+                notificationStatus.textContent =
+                    "There was a problem loading notifications.";
+
+            }
+        }
+
+
+        // Mark one notification as read.
+        async function markNotificationRead(
+            notificationId,
+            button
+        ) {
+
+            if (!notificationId) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Updating...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/notifications/" +
+                    encodeURIComponent(notificationId) +
+                    "/read",
+                    {
+                        method: "POST"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to update notification."
+                    );
+                }
+
+                await loadNotifications();
+
+            } catch (error) {
+
+                console.error(
+                    "Mark notification read error:",
+                    error
+                );
+
+                button.disabled = false;
+                button.textContent = "Mark as read";
+
+                alert(
+                    "Unable to mark this notification as read. Please try again."
+                );
+
+            }
+        }
+
+
+        // Mark all notifications as read.
+        async function markAllNotificationsRead() {
+
+            if (!confirm(
+                "Are you sure you want to mark all notifications as read?"
+            )) {
+                return;
+            }
+
+            markAllReadButton.disabled = true;
+            markAllReadButton.textContent = "Updating...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/notifications/read-all",
+                    {
+                        method: "POST"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to update notifications."
+                    );
+                }
+
+                await loadNotifications();
+
+            } catch (error) {
+
+                console.error(
+                    "Mark all notifications read error:",
+                    error
+                );
+
+                alert(
+                    "Unable to mark all notifications as read. Please try again."
+                );
+
+            } finally {
+
+                markAllReadButton.textContent =
+                    "Mark all as read";
+
+                await loadUnreadNotificationCount();
+
+            }
+        }
+
+
+        // Load notifications when the dashboard opens.
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                loadNotifications();
+
+                loadUnreadNotificationCount();
+
+            }
+        );
 
 
         // =====================================
@@ -1384,47 +1881,65 @@
 
         function showLeaderboard(category, button) {
 
-            const content = document.getElementById("leaderboard-content");
+            const content =
+                document.getElementById("leaderboard-content");
 
-            document.querySelectorAll(".tab-button").forEach(function(tab) {
-                tab.classList.remove("active");
-            });
+            document.querySelectorAll(".tab-button").forEach(
+                function(tab) {
+                    tab.classList.remove("active");
+                }
+            );
 
             button.classList.add("active");
 
             content.innerHTML = "";
 
-            leaderboardData[category].forEach(function(person, index) {
+            leaderboardData[category].forEach(
+                function(person, index) {
 
-                const row = document.createElement("div");
-                row.className = "leader-row";
+                    const row =
+                        document.createElement("div");
 
-                const rank = document.createElement("div");
-                rank.className = "rank";
-                rank.textContent = index + 1;
+                    row.className = "leader-row";
 
-                const details = document.createElement("div");
-                details.className = "leader-details";
+                    const rank =
+                        document.createElement("div");
 
-                const name = document.createElement("h3");
-                name.textContent = person[0];
+                    rank.className = "rank";
+                    rank.textContent = index + 1;
 
-                const description = document.createElement("p");
-                description.textContent = person[1];
+                    const details =
+                        document.createElement("div");
 
-                details.appendChild(name);
-                details.appendChild(description);
+                    details.className = "leader-details";
 
-                const xp = document.createElement("div");
-                xp.className = "leader-xp";
-                xp.textContent = person[2];
+                    const name =
+                        document.createElement("h3");
 
-                row.appendChild(rank);
-                row.appendChild(details);
-                row.appendChild(xp);
+                    name.textContent = person[0];
 
-                content.appendChild(row);
-            });
+                    const description =
+                        document.createElement("p");
+
+                    description.textContent = person[1];
+
+                    details.appendChild(name);
+                    details.appendChild(description);
+
+                    const xp =
+                        document.createElement("div");
+
+                    xp.className = "leader-xp";
+                    xp.textContent = person[2];
+
+                    row.appendChild(rank);
+                    row.appendChild(details);
+                    row.appendChild(xp);
+
+                    content.appendChild(row);
+
+                }
+            );
         }
 
 
