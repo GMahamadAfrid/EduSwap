@@ -146,6 +146,167 @@ def create_notification(
         }
     )
 
+# ==========================================
+# NOTIFICATION API ROUTES
+# ==========================================
+
+@app.route("/api/notifications", methods=["GET"])
+@login_required
+def get_notifications():
+    try:
+        user_id = session["user_id"]
+
+        with db.engine.connect() as connection:
+            result = connection.execute(
+                text("""
+                    SELECT
+                        notification_id,
+                        title,
+                        message,
+                        notification_type,
+                        is_read,
+                        created_at
+                    FROM notifications
+                    WHERE user_id = :user_id
+                    ORDER BY created_at DESC, notification_id DESC
+                    LIMIT 50
+                """),
+                {"user_id": user_id}
+            )
+
+            notifications = []
+
+            for row in result.mappings():
+                notification = dict(row)
+
+                if notification.get("created_at"):
+                    notification["created_at"] = (
+                        notification["created_at"].isoformat()
+                    )
+
+                notification["is_read"] = bool(notification["is_read"])
+                notifications.append(notification)
+
+        return jsonify({
+            "success": True,
+            "notifications": notifications
+        }), 200
+
+    except SQLAlchemyError:
+        app.logger.exception("Error fetching notifications")
+        return jsonify({
+            "success": False,
+            "message": "Unable to fetch notifications."
+        }), 500
+
+
+@app.route("/api/notifications/unread-count", methods=["GET"])
+@login_required
+def get_unread_notification_count():
+    try:
+        user_id = session["user_id"]
+
+        with db.engine.connect() as connection:
+            result = connection.execute(
+                text("""
+                    SELECT COUNT(*) AS unread_count
+                    FROM notifications
+                    WHERE user_id = :user_id
+                    AND is_read = 0
+                """),
+                {"user_id": user_id}
+            )
+
+            unread_count = result.scalar() or 0
+
+        return jsonify({
+            "success": True,
+            "unread_count": unread_count
+        }), 200
+
+    except SQLAlchemyError:
+        app.logger.exception("Error counting unread notifications")
+        return jsonify({
+            "success": False,
+            "message": "Unable to count unread notifications."
+        }), 500
+
+
+@app.route(
+    "/api/notifications/<int:notification_id>/read",
+    methods=["POST"]
+)
+@login_required
+def mark_notification_as_read(notification_id):
+    try:
+        user_id = session["user_id"]
+
+        with db.engine.begin() as connection:
+            result = connection.execute(
+                text("""
+                    UPDATE notifications
+                    SET is_read = 1
+                    WHERE notification_id = :notification_id
+                    AND user_id = :user_id
+                """),
+                {
+                    "notification_id": notification_id,
+                    "user_id": user_id
+                }
+            )
+
+            if result.rowcount == 0:
+                return jsonify({
+                    "success": False,
+                    "message": "Notification not found."
+                }), 404
+
+        return jsonify({
+            "success": True,
+            "message": "Notification marked as read."
+        }), 200
+
+    except SQLAlchemyError:
+        app.logger.exception("Error marking notification as read")
+        return jsonify({
+            "success": False,
+            "message": "Unable to update notification."
+        }), 500
+
+
+@app.route("/api/notifications/read-all", methods=["POST"])
+@login_required
+def mark_all_notifications_as_read():
+    try:
+        user_id = session["user_id"]
+
+        with db.engine.begin() as connection:
+            result = connection.execute(
+                text("""
+                    UPDATE notifications
+                    SET is_read = 1
+                    WHERE user_id = :user_id
+                    AND is_read = 0
+                """),
+                {"user_id": user_id}
+            )
+
+            updated_count = result.rowcount
+
+        return jsonify({
+            "success": True,
+            "message": "All notifications marked as read.",
+            "updated_count": updated_count
+        }), 200
+
+    except SQLAlchemyError:
+        app.logger.exception("Error marking all notifications as read")
+        return jsonify({
+            "success": False,
+            "message": "Unable to update notifications."
+        }), 500
+
+
 
 # --------------------------------------------------
 # HELPER: GET CREDIT BALANCE
@@ -2188,6 +2349,283 @@ def schedule_session():
 
 
 # --------------------------------------------------
+# HELPER: UPDATE LEARNING PROGRESS
+# --------------------------------------------------
+
+def update_learning_progress(
+    connection,
+    user_id,
+    skill_name,
+    duration_minutes
+):
+    """
+    Update the learner's progress after a completed session.
+
+    Rules:
+    - 10 XP per completed learning session.
+    - Learning hours use the actual session duration.
+    - 1 goal for every 5 completed sessions.
+    - Streak increases for consecutive calendar days.
+    """
+
+    skill_name = (skill_name or "General Learning").strip()[:100]
+    today = date.today()
+
+    # Lock the user row so simultaneous completed sessions
+    # cannot create duplicate progress rows for the same user.
+    connection.execute(
+        text("""
+            SELECT user_id
+            FROM users
+            WHERE user_id = :user_id
+            FOR UPDATE
+        """),
+        {"user_id": user_id}
+    ).first()
+
+    progress = connection.execute(
+        text("""
+            SELECT
+                progress_id,
+                sessions_completed,
+                learning_hours,
+                xp_points,
+                goals_achieved,
+                current_streak,
+                last_activity_date
+            FROM learning_progress
+            WHERE user_id = :user_id
+              AND LOWER(TRIM(skill_name)) = LOWER(TRIM(:skill_name))
+            ORDER BY progress_id
+            LIMIT 1
+            FOR UPDATE
+        """),
+        {
+            "user_id": user_id,
+            "skill_name": skill_name
+        }
+    ).mappings().first()
+
+    additional_hours = round(duration_minutes / 60, 2)
+
+    if not progress:
+
+        sessions_completed = 1
+        learning_hours = additional_hours
+        xp_points = 10
+        goals_achieved = 0
+        current_streak = 1
+
+        connection.execute(
+            text("""
+                INSERT INTO learning_progress
+                (
+                    user_id,
+                    skill_name,
+                    sessions_completed,
+                    learning_hours,
+                    xp_points,
+                    goals_achieved,
+                    current_streak,
+                    last_activity_date,
+                    updated_at
+                )
+                VALUES
+                (
+                    :user_id,
+                    :skill_name,
+                    :sessions_completed,
+                    :learning_hours,
+                    :xp_points,
+                    :goals_achieved,
+                    :current_streak,
+                    :last_activity_date,
+                    NOW()
+                )
+            """),
+            {
+                "user_id": user_id,
+                "skill_name": skill_name,
+                "sessions_completed": sessions_completed,
+                "learning_hours": learning_hours,
+                "xp_points": xp_points,
+                "goals_achieved": goals_achieved,
+                "current_streak": current_streak,
+                "last_activity_date": today
+            }
+        )
+
+    else:
+
+        sessions_completed = int(
+            progress["sessions_completed"] or 0
+        ) + 1
+
+        learning_hours = round(
+            float(progress["learning_hours"] or 0)
+            + additional_hours,
+            2
+        )
+
+        xp_points = int(progress["xp_points"] or 0) + 10
+
+        # One goal is achieved for every five completed sessions.
+        goals_achieved = sessions_completed // 5
+
+        last_activity = progress["last_activity_date"]
+
+        if hasattr(last_activity, "date"):
+            last_activity = last_activity.date()
+
+        previous_streak = int(
+            progress["current_streak"] or 0
+        )
+
+        if last_activity == today:
+            current_streak = previous_streak
+
+        elif last_activity == today - timedelta(days=1):
+            current_streak = previous_streak + 1
+
+        else:
+            current_streak = 1
+
+        connection.execute(
+            text("""
+                UPDATE learning_progress
+                SET sessions_completed = :sessions_completed,
+                    learning_hours = :learning_hours,
+                    xp_points = :xp_points,
+                    goals_achieved = :goals_achieved,
+                    current_streak = :current_streak,
+                    last_activity_date = :last_activity_date,
+                    updated_at = NOW()
+                WHERE progress_id = :progress_id
+            """),
+            {
+                "sessions_completed": sessions_completed,
+                "learning_hours": learning_hours,
+                "xp_points": xp_points,
+                "goals_achieved": goals_achieved,
+                "current_streak": current_streak,
+                "last_activity_date": today,
+                "progress_id": progress["progress_id"]
+            }
+        )
+
+    return {
+        "skill_name": skill_name,
+        "sessions_completed": sessions_completed,
+        "learning_hours": learning_hours,
+        "xp_points": xp_points,
+        "goals_achieved": goals_achieved,
+        "current_streak": current_streak
+    }
+# --------------------------------------------------
+# API: GET LEARNING PROGRESS
+# --------------------------------------------------
+
+@app.route("/api/learning-progress", methods=["GET"])
+@login_required
+def get_learning_progress():
+
+    user_id = session["user_id"]
+
+    try:
+
+        with db.engine.connect() as connection:
+
+            progress_rows = connection.execute(
+                text("""
+                    SELECT
+                        progress_id,
+                        skill_name,
+                        sessions_completed,
+                        learning_hours,
+                        xp_points,
+                        goals_achieved,
+                        current_streak,
+                        last_activity_date,
+                        updated_at
+                    FROM learning_progress
+                    WHERE user_id = :user_id
+                    ORDER BY sessions_completed DESC, skill_name ASC
+                """),
+                {"user_id": user_id}
+            ).mappings().all()
+
+        progress_list = []
+
+        total_sessions = 0
+        total_learning_hours = 0
+        total_xp_points = 0
+        total_goals_achieved = 0
+        current_streak = 0
+
+        for row in progress_rows:
+
+            item = dict(row)
+
+            item["sessions_completed"] = int(
+                item["sessions_completed"] or 0
+            )
+
+            item["learning_hours"] = float(
+                item["learning_hours"] or 0
+            )
+
+            item["xp_points"] = int(item["xp_points"] or 0)
+
+            item["goals_achieved"] = int(
+                item["goals_achieved"] or 0
+            )
+
+            item["current_streak"] = int(
+                item["current_streak"] or 0
+            )
+
+            for field in ["last_activity_date", "updated_at"]:
+                if item.get(field):
+                    item[field] = item[field].isoformat()
+
+            total_sessions += item["sessions_completed"]
+            total_learning_hours += item["learning_hours"]
+            total_xp_points += item["xp_points"]
+            total_goals_achieved += item["goals_achieved"]
+
+            current_streak = max(
+                current_streak,
+                item["current_streak"]
+            )
+
+            progress_list.append(item)
+
+        return jsonify({
+            "success": True,
+            "progress": progress_list,
+            "summary": {
+                "total_sessions": total_sessions,
+                "total_learning_hours": round(
+                    total_learning_hours, 2
+                ),
+                "total_xp_points": total_xp_points,
+                "total_goals_achieved": total_goals_achieved,
+                "current_streak": current_streak
+            }
+        }), 200
+
+    except SQLAlchemyError:
+
+        app.logger.exception("Error fetching learning progress")
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to fetch learning progress."
+        }), 500
+
+# --------------------------------------------------
+
+# --------------------------------------------------
 # API: CONFIRM SESSION COMPLETION
 # --------------------------------------------------
 
@@ -2207,16 +2645,27 @@ def confirm_session_completion(session_id):
             scheduled_session = connection.execute(
                 text("""
                     SELECT
-                        session_id,
-                        teacher_id,
-                        learner_id,
-                        duration_minutes,
-                        session_status,
-                        teacher_confirmed,
-                        learner_confirmed,
-                        credits_transferred
-                    FROM sessions
-                    WHERE session_id = :session_id
+                        s.session_id,
+                        s.teacher_id,
+                        s.learner_id,
+                        s.duration_minutes,
+                        s.session_status,
+                        s.teacher_confirmed,
+                        s.learner_confirmed,
+                        s.credits_transferred,
+
+                        CASE
+                            WHEN s.teacher_id = er.sender_id
+                                THEN er.skill_offered
+                            ELSE er.skill_requested
+                        END AS skill_taught
+
+                    FROM sessions s
+
+                    JOIN exchange_requests er
+                        ON er.request_id = s.request_id
+
+                    WHERE s.session_id = :session_id
                     FOR UPDATE
                 """),
                 {"session_id": session_id}
@@ -2252,6 +2701,8 @@ def confirm_session_completion(session_id):
                     "message": "A cancelled session cannot be completed."
                 }), 409
 
+            # Determine which participant is confirming.
+
             if current_user_id == teacher_id:
 
                 if scheduled_session["teacher_confirmed"]:
@@ -2277,6 +2728,9 @@ def confirm_session_completion(session_id):
                     scheduled_session["teacher_confirmed"]
                 )
                 learner_will_confirm = True
+
+            # If only one participant has confirmed,
+            # save confirmation and wait for the other participant.
 
             if not (
                 teacher_will_confirm and learner_will_confirm
@@ -2329,15 +2783,28 @@ def confirm_session_completion(session_id):
                     ),
                     "teacher_confirmed": teacher_will_confirm,
                     "learner_confirmed": learner_will_confirm
-                })
+                }), 200
+
+            # Both participants have confirmed.
 
             duration_minutes = int(
                 scheduled_session["duration_minutes"]
             )
 
+            skill_taught = (
+                scheduled_session["skill_taught"]
+                or "General Learning"
+            )
+
+            # Only sessions of at least 60 minutes
+            # transfer one credit.
+
             credits_to_transfer = (
                 1.00 if duration_minutes >= 60 else 0.00
             )
+
+            # Check learner balance BEFORE making any completion
+            # or learning progress updates.
 
             if credits_to_transfer > 0:
 
@@ -2366,6 +2833,8 @@ def confirm_session_completion(session_id):
                         )
                     }), 409
 
+                # Deduct one credit from the learner.
+
                 connection.execute(
                     text("""
                         INSERT INTO credit_transactions
@@ -2390,6 +2859,8 @@ def confirm_session_completion(session_id):
                         "session_id": session_id
                     }
                 )
+
+                # Add one credit to the teacher.
 
                 connection.execute(
                     text("""
@@ -2416,6 +2887,8 @@ def confirm_session_completion(session_id):
                     }
                 )
 
+            # Mark the session as completed.
+
             connection.execute(
                 text("""
                     UPDATE sessions
@@ -2430,6 +2903,19 @@ def confirm_session_completion(session_id):
                     "credits_transferred": credits_to_transfer
                 }
             )
+
+            # Update learning progress ONLY after the session
+            # has successfully passed the credit check and completion.
+            # This also counts sessions shorter than 60 minutes.
+
+            learning_progress = update_learning_progress(
+                connection,
+                learner_id,
+                skill_taught,
+                duration_minutes
+            )
+
+            # Prepare completion notification.
 
             if credits_to_transfer > 0:
 
@@ -2447,6 +2933,8 @@ def confirm_session_completion(session_id):
                     "was shorter than 60 minutes."
                 )
 
+            # Notify teacher.
+
             create_notification(
                 connection,
                 teacher_id,
@@ -2454,6 +2942,8 @@ def confirm_session_completion(session_id):
                 completion_message,
                 "Session Completed"
             )
+
+            # Notify learner.
 
             create_notification(
                 connection,
@@ -2463,14 +2953,17 @@ def confirm_session_completion(session_id):
                 "Session Completed"
             )
 
+        # Return successful completion response.
+
         return jsonify({
             "success": True,
             "completed": True,
             "message": completion_message,
             "session_id": session_id,
             "duration_minutes": duration_minutes,
-            "credits_transferred": credits_to_transfer
-        })
+            "credits_transferred": credits_to_transfer,
+            "learning_progress": learning_progress
+        }), 200
 
     except SQLAlchemyError:
 
@@ -2482,7 +2975,6 @@ def confirm_session_completion(session_id):
             "success": False,
             "message": "Unable to confirm session completion."
         }), 500
-
 
 # --------------------------------------------------
 # API: CANCEL A SCHEDULED SESSION
