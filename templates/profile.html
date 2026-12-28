@@ -239,6 +239,10 @@
             font-size: 14px;
         }
 
+        .feedback-summary p {
+            margin: 10px 0;
+        }
+
         .buttons {
             display: flex;
             justify-content: flex-end;
@@ -309,7 +313,7 @@
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('profile') }}">My Profile</a>
         <a href="{{ url_for('matches') }}">My Matches</a>
-        <a href="{{ url_for('home') }}">Logout</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
     </nav>
 </header>
 
@@ -320,7 +324,7 @@
         <p>Share your skills, learn from others and grow together.</p>
     </div>
 
-    <form id="profileForm">
+    <form id="profileForm" method="POST" action="{{ url_for('profile') }}">
 
         <!-- PROFILE SUMMARY -->
 
@@ -361,7 +365,6 @@
 
         </div>
 
-
         <!-- PERSONAL INFORMATION -->
 
         <div class="section">
@@ -372,33 +375,41 @@
                 <div class="form-group">
                     <label>Full Name</label>
                     <input type="text" name="full_name"
-                           placeholder="Enter your full name">
+                           value="{{ profile_data.full_name or '' }}"
+                           placeholder="Enter your full name" required>
                 </div>
 
                 <div class="form-group">
                     <label>Email Address</label>
                     <input type="email" name="email"
-                           placeholder="Enter your email">
+                           value="{{ profile_data.email or '' }}"
+                           placeholder="Enter your email" required>
                 </div>
 
                 <div class="form-group">
                     <label>Mobile Number</label>
                     <input type="tel" name="mobile"
-                           placeholder="Enter mobile number">
+                           value="{{ profile_data.mobile or '' }}"
+                           placeholder="Enter mobile number" required>
                 </div>
 
                 <div class="form-group">
                     <label>Account Type</label>
                     <select name="account_type" id="accountType"
-                            onchange="showAccountFields()">
-                        <option value="student">Student</option>
-                        <option value="professional">Working Professional</option>
+                            onchange="showAccountFields()" disabled>
+                        <option value="student"
+                            {% if profile_data.account_type == 'Student' %}selected{% endif %}>
+                            Student
+                        </option>
+                        <option value="professional"
+                            {% if profile_data.account_type == 'Professional' %}selected{% endif %}>
+                            Working Professional
+                        </option>
                     </select>
                 </div>
 
             </div>
         </div>
-
 
         <!-- STUDENT DETAILS -->
 
@@ -410,18 +421,21 @@
                 <div class="form-group">
                     <label>Student ID</label>
                     <input type="text" name="student_id"
+                           value="{{ profile_data.student_id or '' }}"
                            placeholder="Enter student ID">
                 </div>
 
                 <div class="form-group">
                     <label>College / University</label>
                     <input type="text" name="college"
+                           value="{{ profile_data.college_name or '' }}"
                            placeholder="Enter college name">
                 </div>
 
                 <div class="form-group">
                     <label>Department</label>
                     <input type="text" name="department"
+                           value="{{ profile_data.department or '' }}"
                            placeholder="Enter department">
                 </div>
 
@@ -429,17 +443,16 @@
                     <label>Year of Study</label>
                     <select name="year">
                         <option value="">Select year</option>
-                        <option>1st Year</option>
-                        <option>2nd Year</option>
-                        <option>3rd Year</option>
-                        <option>4th Year</option>
-                        <option>Postgraduate</option>
+                        <option value="1" {% if profile_data.study_year == '1' %}selected{% endif %}>1st Year</option>
+                        <option value="2" {% if profile_data.study_year == '2' %}selected{% endif %}>2nd Year</option>
+                        <option value="3" {% if profile_data.study_year == '3' %}selected{% endif %}>3rd Year</option>
+                        <option value="4" {% if profile_data.study_year == '4' %}selected{% endif %}>4th Year</option>
+                        <option value="5" {% if profile_data.study_year == '5' %}selected{% endif %}>Postgraduate</option>
                     </select>
                 </div>
 
             </div>
         </div>
-
 
         <!-- PROFESSIONAL DETAILS -->
 
@@ -451,18 +464,21 @@
                 <div class="form-group">
                     <label>Job Title</label>
                     <input type="text" name="job_title"
+                           value="{{ profile_data.job_title or '' }}"
                            placeholder="Enter your job title">
                 </div>
 
                 <div class="form-group">
                     <label>Company Name</label>
                     <input type="text" name="company"
+                           value="{{ profile_data.company or '' }}"
                            placeholder="Enter company name">
                 </div>
 
                 <div class="form-group">
                     <label>Industry</label>
                     <input type="text" name="industry"
+                           value="{{ profile_data.industry or '' }}"
                            placeholder="Enter industry">
                 </div>
 
@@ -470,17 +486,16 @@
                     <label>Years of Experience</label>
                     <select name="experience">
                         <option value="">Select experience</option>
-                        <option>Less than 1 year</option>
-                        <option>1-3 years</option>
-                        <option>4-6 years</option>
-                        <option>7-10 years</option>
-                        <option>More than 10 years</option>
+                        <option {% if profile_data.experience_years == 0 %}selected{% endif %}>Less than 1 year</option>
+                        <option {% if profile_data.experience_years == 2 %}selected{% endif %}>1-3 years</option>
+                        <option {% if profile_data.experience_years == 5 %}selected{% endif %}>4-6 years</option>
+                        <option {% if profile_data.experience_years == 8 %}selected{% endif %}>7-10 years</option>
+                        <option {% if profile_data.experience_years == 11 %}selected{% endif %}>More than 10 years</option>
                     </select>
                 </div>
 
             </div>
         </div>
-
 
         <!-- ABOUT ME -->
 
@@ -490,10 +505,9 @@
             <div class="form-group">
                 <label>Introduce Yourself</label>
                 <textarea name="about"
-                    placeholder="Write something about yourself, your interests and your goals..."></textarea>
+                    placeholder="Write something about yourself, your interests and your goals...">{{ profile_data.about or '' }}</textarea>
             </div>
         </div>
-
 
         <!-- SKILLS -->
 
@@ -505,7 +519,7 @@
                 <div class="form-group">
                     <label>Skills I Can Teach</label>
                     <textarea name="teach_skills"
-                        placeholder="Example: Python, Java, HTML, Graphic Design"></textarea>
+                        placeholder="Example: Python, Java, HTML, Graphic Design">{{ profile_data.teach_skills or '' }}</textarea>
                     <p class="skills-note">
                         Enter the skills you can teach other members.
                     </p>
@@ -514,7 +528,7 @@
                 <div class="form-group">
                     <label>Skills I Want to Learn</label>
                     <textarea name="learn_skills"
-                        placeholder="Example: Machine Learning, UI/UX, Java"></textarea>
+                        placeholder="Example: Machine Learning, UI/UX, Java">{{ profile_data.learn_skills or '' }}</textarea>
                     <p class="skills-note">
                         Enter the skills you want to learn from others.
                     </p>
@@ -522,7 +536,6 @@
 
             </div>
         </div>
-
 
         <!-- AVAILABILITY -->
 
@@ -534,12 +547,14 @@
                 <div class="form-group">
                     <label>Available Days</label>
                     <input type="text" name="available_days"
+                           value="{{ profile_data.available_days or '' }}"
                            placeholder="Example: Monday, Wednesday, Saturday">
                 </div>
 
                 <div class="form-group">
                     <label>Preferred Time</label>
                     <input type="text" name="preferred_time"
+                           value="{{ profile_data.preferred_time or '' }}"
                            placeholder="Example: 5 PM - 7 PM">
                 </div>
 
@@ -547,15 +562,14 @@
                     <label>Learning Preference</label>
                     <select name="learning_mode">
                         <option value="">Choose preference</option>
-                        <option>Online</option>
-                        <option>Offline</option>
-                        <option>Both Online and Offline</option>
+                        <option value="Online" {% if profile_data.learning_mode == 'Online' %}selected{% endif %}>Online</option>
+                        <option value="Offline" {% if profile_data.learning_mode == 'Offline' %}selected{% endif %}>Offline</option>
+                        <option value="Both Online and Offline" {% if profile_data.learning_mode == 'Both Online and Offline' %}selected{% endif %}>Both Online and Offline</option>
                     </select>
                 </div>
 
             </div>
         </div>
-
 
         <!-- CREDIT HISTORY -->
 
@@ -592,22 +606,69 @@
             </p>
         </div>
 
-
-        <!-- RATINGS -->
+        <!-- RATINGS AND FEEDBACK -->
 
         <div class="section">
             <h2>Ratings and Feedback</h2>
 
-            <div class="rating">★★★★★</div>
+            <div class="feedback-summary">
+                <p>
+                    <strong>Feedback Score:</strong>
+                    {{ feedback_score.feedback_score }}%
+                </p>
 
-            <p>No reviews yet. Complete skill exchanges to receive feedback!</p>
+                <p>
+                    <strong>Total Reviews:</strong>
+                    {{ feedback_score.total_reviews }}
+                </p>
+
+                <p>
+                    <strong>Average Rating:</strong>
+                    {{ feedback_score.average_rating }} / 5
+                </p>
+            </div>
 
             <div class="review">
                 <strong>Feedback from other members</strong>
-                <p>Your reviews will appear here after completed sessions.</p>
+
+                {% if feedback_history %}
+
+                    {% for review in feedback_history %}
+
+                        <div class="review">
+                            <p>
+                                <strong>Reviewer:</strong>
+                                {{ review.reviewer_name }}
+                            </p>
+
+                            <p>
+                                <strong>Rating:</strong>
+                                <span class="rating">
+                                    {{ "★" * review.rating }}
+                                </span>
+                                {{ review.rating }} / 5
+                            </p>
+
+                            <p>
+                                <strong>Comments:</strong>
+                                {{ review.comments or "No comments" }}
+                            </p>
+
+                            <p>
+                                <strong>Date:</strong>
+                                {{ review.created_at }}
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No reviews yet. Complete skill exchanges to receive feedback!</p>
+
+                {% endif %}
             </div>
         </div>
-
 
         <!-- BUTTONS -->
 
@@ -630,10 +691,7 @@
     © 2026 EduSwap | Learn More. Share More. Grow Together.
 </footer>
 
-
 <script>
-
-    // Show student or professional information
 
     function showAccountFields() {
         const type = document.getElementById("accountType").value;
@@ -645,8 +703,6 @@
             type !== "professional";
     }
 
-    // Preview profile photo
-
     function previewPhoto(event) {
         const file = event.target.files[0];
 
@@ -656,31 +712,17 @@
         }
     }
 
-    // Enable editing
-
     function enableEditing() {
         document.querySelectorAll(
             "#profileForm input, #profileForm select, #profileForm textarea"
         ).forEach(field => {
-            field.disabled = false;
+            if (field.id !== "accountType") {
+                field.disabled = false;
+            }
         });
 
         alert("You can now edit your profile.");
     }
-
-    // Saving is not connected to the database yet
-
-    document.getElementById("profileForm").addEventListener(
-        "submit",
-        function(event) {
-            event.preventDefault();
-
-            alert(
-                "Your profile design is ready! " +
-                "Database connection is required to save your details."
-            );
-        }
-    );
 
     showAccountFields();
 

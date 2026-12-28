@@ -13,13 +13,21 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
+from ai_engine.feedback_storage import FeedbackStorage
+from ai_engine.recommendations import RecommendationEngine
+from ai_engine.explanation_engine import ExplanationEngine
+from ai_engine.recommendation_storage import RecommendationStorage
 
-# Load private settings from .env
+from database import (
+    sync_user_to_ai,
+    get_all_students_for_ai
+)
+
+
 load_dotenv()
 
 app = Flask(__name__)
 
-# Flask configuration
 secret_key = os.getenv("SECRET_KEY")
 if not secret_key:
     raise RuntimeError("SECRET_KEY is missing from your .env file.")
@@ -27,8 +35,6 @@ if not secret_key:
 app.secret_key = secret_key
 app.permanent_session_lifetime = timedelta(days=30)
 
-
-# MySQL configuration
 required_settings = [
     "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"
 ]
@@ -55,9 +61,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+feedback_storage = FeedbackStorage()
 
 
-# Login protection for pages
 def login_required(route_function):
     @wraps(route_function)
     def wrapper(*args, **kwargs):
@@ -79,7 +85,6 @@ def home():
         login_id = request.form.get("login_id", "").strip()
         password = request.form.get("password", "")
 
-        # Check whether both fields are filled
         if not login_id:
             return render_template(
                 "login.html",
@@ -107,7 +112,6 @@ def home():
                     {"login_id": login_id}
                 ).mappings().first()
 
-            # Incorrect email or mobile number
             if not user:
                 return render_template(
                     "login.html",
@@ -115,7 +119,6 @@ def home():
                     login_id_error="Email or mobile number is incorrect."
                 )
 
-            # Incorrect password
             if not check_password_hash(user["password_hash"], password):
                 return render_template(
                     "login.html",
@@ -123,9 +126,6 @@ def home():
                     password_error="Password is incorrect."
                 )
 
-            # Give the initial 5-credit bonus only once.
-            # Locking the user row prevents simultaneous logins
-            # from awarding the bonus twice.
             with db.engine.begin() as connection:
 
                 connection.execute(
@@ -161,16 +161,15 @@ def home():
                         {"user_id": user["user_id"]}
                     )
 
-            # Start the user's Flask session
             session.clear()
             session["user_id"] = user["user_id"]
             session["full_name"] = user["full_name"]
+            session["email"] = user["email"]
             session["account_type"] = user["account_type"]
 
             if request.form.get("remember"):
                 session.permanent = True
 
-            # No welcome flash message on the login page.
             return redirect(url_for("dashboard"))
 
         except SQLAlchemyError:
@@ -197,7 +196,6 @@ def register():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        # Validate common fields
         if account_type not in ["student", "professional"]:
             flash("Please select a valid account type.")
             return redirect(url_for("register"))
@@ -216,7 +214,6 @@ def register():
             flash("Passwords do not match.")
             return redirect(url_for("register"))
 
-        # Default profile values
         student_id = None
         college = None
         department = None
@@ -227,7 +224,6 @@ def register():
         industry = None
         experience = None
 
-        # Student details
         if account_type == "student":
 
             student_id = request.form.get("student_id", "").strip()
@@ -243,7 +239,6 @@ def register():
                 flash("Please select a valid year of study.")
                 return redirect(url_for("register"))
 
-        # Professional details
         else:
 
             job_title = request.form.get("job_title", "").strip()
@@ -258,7 +253,6 @@ def register():
                 flash("Please complete all professional details.")
                 return redirect(url_for("register"))
 
-            # Convert form experience ranges into integer estimates.
             experience_mapping = {
                 "0-1": 0,
                 "1-3": 2,
@@ -273,7 +267,6 @@ def register():
 
             experience = experience_mapping[experience_option]
 
-        # Save user and profile in one database transaction
         try:
             with db.engine.begin() as connection:
 
@@ -368,17 +361,254 @@ def dashboard():
 
 
 # PROFILE
-@app.route("/profile")
+@app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    return render_template("profile.html")
+
+    user_id = session["user_id"]
+
+    feedback_score = {
+        "feedback_score": 50.0,
+        "total_reviews": 0,
+        "average_rating": 0.0
+    }
+
+    feedback_history = []
+    profile_data = None
+
+    if request.method == "POST":
+
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        mobile = request.form.get("mobile", "").strip()
+
+        if not all([full_name, email, mobile]):
+            flash("Please enter your name, email and mobile number.")
+            return redirect(url_for("profile"))
+
+        student_id = request.form.get("student_id", "").strip()
+        college = request.form.get("college", "").strip()
+        department = request.form.get("department", "").strip()
+        year = request.form.get("year", "").strip()
+
+        job_title = request.form.get("job_title", "").strip()
+        company = request.form.get("company", "").strip()
+        industry = request.form.get("industry", "").strip()
+        experience_option = request.form.get("experience", "").strip()
+
+        about = request.form.get("about", "").strip()
+        teach_skills = request.form.get("teach_skills", "").strip()
+        learn_skills = request.form.get("learn_skills", "").strip()
+        available_days = request.form.get("available_days", "").strip()
+        preferred_time = request.form.get("preferred_time", "").strip()
+        learning_mode = request.form.get("learning_mode", "").strip()
+
+        experience_mapping = {
+            "Less than 1 year": 0,
+            "1-3 years": 2,
+            "4-6 years": 5,
+            "7-10 years": 8,
+            "More than 10 years": 11
+        }
+
+        experience = experience_mapping.get(experience_option)
+
+        try:
+            with db.engine.begin() as connection:
+
+                connection.execute(
+                    text("""
+                        UPDATE users
+                        SET full_name = :full_name,
+                            email = :email,
+                            mobile = :mobile
+                        WHERE user_id = :user_id
+                    """),
+                    {
+                        "full_name": full_name,
+                        "email": email,
+                        "mobile": mobile,
+                        "user_id": user_id
+                    }
+                )
+
+                connection.execute(
+                    text("""
+                        UPDATE profiles
+                        SET
+                            student_id = :student_id,
+                            college_name = :college,
+                            department = :department,
+                            study_year = :year,
+                            job_title = :job_title,
+                            company = :company,
+                            industry = :industry,
+                            experience_years = :experience,
+                            about = :about,
+                            teach_skills = :teach_skills,
+                            learn_skills = :learn_skills,
+                            available_days = :available_days,
+                            preferred_time = :preferred_time,
+                            learning_mode = :learning_mode
+                        WHERE user_id = :user_id
+                    """),
+                    {
+                        "user_id": user_id,
+                        "student_id": student_id,
+                        "college": college,
+                        "department": department,
+                        "year": year,
+                        "job_title": job_title,
+                        "company": company,
+                        "industry": industry,
+                        "experience": experience,
+                        "about": about,
+                        "teach_skills": teach_skills,
+                        "learn_skills": learn_skills,
+                        "available_days": available_days,
+                        "preferred_time": preferred_time,
+                        "learning_mode": learning_mode
+                    }
+                )
+
+            # Sync saved profile with AI database
+            try:
+                sync_user_to_ai(user_id)
+            except Exception:
+                app.logger.exception("AI profile sync failed")
+
+            session["full_name"] = full_name
+            session["email"] = email
+
+            flash("Profile saved successfully!")
+            return redirect(url_for("profile"))
+
+        except IntegrityError:
+            flash("That email or mobile number is already in use.")
+            return redirect(url_for("profile"))
+
+        except SQLAlchemyError:
+            app.logger.exception("Profile saving database error")
+            flash("Unable to save your profile. Please try again.")
+            return redirect(url_for("profile"))
+
+    try:
+        with db.engine.connect() as connection:
+
+            profile_data = connection.execute(
+                text("""
+                    SELECT
+                        u.full_name,
+                        u.email,
+                        u.mobile,
+                        u.account_type,
+                        p.*
+                    FROM users u
+                    LEFT JOIN profiles p
+                        ON u.user_id = p.user_id
+                    WHERE u.user_id = :user_id
+                """),
+                {"user_id": user_id}
+            ).mappings().first()
+
+            ai_student = connection.execute(
+                text("""
+                    SELECT student_id
+                    FROM students
+                    WHERE LOWER(email) = LOWER(:email)
+                    LIMIT 1
+                """),
+                {"email": session.get("email")}
+            ).mappings().first()
+
+        if ai_student:
+            ai_student_id = ai_student["student_id"]
+            feedback_score = feedback_storage.get_feedback_score(ai_student_id)
+            feedback_history = feedback_storage.get_feedback_history(ai_student_id)
+
+    except Exception:
+        app.logger.exception("Profile loading database error")
+        flash("Unable to load some profile information.")
+
+    return render_template(
+        "profile.html",
+        profile_data=profile_data,
+        feedback_score=feedback_score,
+        feedback_history=feedback_history
+    )
 
 
-# MATCHES
+# MATCHES - AI RECOMMENDATIONS
 @app.route("/matches")
 @login_required
 def matches():
-    return render_template("matches.html")
+    try:
+        ai_student_id = sync_user_to_ai(session["user_id"])
+
+        students = get_all_students_for_ai()
+
+        target_student = next(
+            (s for s in students if s["student_id"] == ai_student_id),
+            None
+        )
+
+        matches_data = []
+
+        if target_student:
+            engine = RecommendationEngine()
+            explanation_engine = ExplanationEngine()
+
+            recommendations = engine.generate_recommendations(
+                target_student, students
+            )
+
+            # Save generated recommendations in MySQL
+            storage = RecommendationStorage()
+            storage.save_recommendations(
+                ai_student_id, recommendations
+            )
+
+            for rec in recommendations:
+                candidate = next(
+                    (
+                        s for s in students
+                        if s["student_id"] == rec["student_id"]
+                    ),
+                    {}
+                )
+
+                explanation = explanation_engine.explain_recommendation(rec)
+
+                matches_data.append({
+                    "id": rec["student_id"],
+                    "name": candidate.get("name", "Student"),
+                    "avatar": "👤",
+                    "type": "Student",
+                    "title": "EduSwap Member",
+                    "rating": 0,
+                    "reviews": rec.get("total_reviews", 0),
+                    "compatibility": round(
+                        rec.get("compatibility_score", 0)
+                    ),
+                    "experience": "",
+                    "teaches": candidate.get("teach_skills", []),
+                    "learns": candidate.get("learn_skills", []),
+                    "availability": candidate.get("availability", ""),
+                    "mode": candidate.get("preferred_mode", ""),
+                    "explanation": explanation["summary"]
+                })
+
+        return render_template(
+            "matches.html",
+            matches_data=matches_data
+        )
+
+    except Exception:
+        app.logger.exception("AI recommendations failed")
+        return render_template(
+            "matches.html",
+            matches_data=[]
+        )
 
 
 # LOGOUT

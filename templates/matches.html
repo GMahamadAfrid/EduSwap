@@ -529,7 +529,7 @@ footer {
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('profile') }}">My Profile</a>
         <a href="{{ url_for('matches') }}" class="active">My Matches</a>
-        <a href="{{ url_for('home') }}">Logout</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
     </nav>
 </header>
 
@@ -550,15 +550,13 @@ footer {
         </div>
     </section>
 
-    <!-- MATCH STATISTICS -->
-
     <h2 class="section-title">Your Matching Overview</h2>
 
     <section class="stats">
 
         <div class="stat-card blue">
             <p>Potential Matches</p>
-            <div class="number" id="potentialCount">06</div>
+            <div class="number" id="potentialCount">00</div>
             <p>People to learn with</p>
         </div>
 
@@ -576,13 +574,11 @@ footer {
 
         <div class="stat-card purple">
             <p>Average Compatibility</p>
-            <div class="number">89%</div>
-            <p>Across sample matches</p>
+            <div class="number" id="averageCompatibility">0%</div>
+            <p>Across AI recommendations</p>
         </div>
 
     </section>
-
-    <!-- SEARCH AND FILTERS -->
 
     <section class="toolbar">
 
@@ -628,8 +624,6 @@ footer {
 
     </section>
 
-    <!-- MATCH TABS -->
-
     <div class="tabs">
         <button class="tab active" onclick="switchTab('all',this)">
             ✨ All Matches
@@ -650,8 +644,6 @@ footer {
 
     <div class="match-grid" id="matchContainer"></div>
 
-    <!-- INCOMING REQUESTS -->
-
     <section class="panel">
 
         <h2 class="section-title">📩 Incoming Exchange Requests</h2>
@@ -659,8 +651,6 @@ footer {
         <div id="incomingRequests"></div>
 
     </section>
-
-    <!-- OUTGOING REQUESTS -->
 
     <section class="panel">
 
@@ -670,8 +660,6 @@ footer {
 
     </section>
 
-    <!-- ACTIVE PARTNERSHIPS -->
-
     <section class="panel">
 
         <h2 class="section-title">🤝 Accepted Partnerships</h2>
@@ -679,8 +667,6 @@ footer {
         <div id="acceptedRequests"></div>
 
     </section>
-
-    <!-- SESSIONS -->
 
     <section class="panel">
 
@@ -720,107 +706,9 @@ footer {
 
 <script>
 
-// SAMPLE MATCH DATA
-// Replace these records with database data when backend integration is ready.
+// AI RECOMMENDATIONS FROM FLASK
 
-const matches = [
-    {
-        id: 1,
-        name: "Priya Sharma",
-        avatar: "👩‍🎓",
-        type: "Student",
-        title: "Computer Science Student",
-        rating: 4.9,
-        reviews: 24,
-        compatibility: 98,
-        experience: "Intermediate",
-        teaches: ["Python", "Data Science"],
-        learns: ["UI/UX Design", "JavaScript"],
-        availability: "Weekends",
-        mode: "Online",
-        explanation: "Priya can teach you Python and Data Science. She also wants to learn UI/UX Design, which you can offer. Your skills complement each other very well."
-    },
-    {
-        id: 2,
-        name: "Arjun Kumar",
-        avatar: "👨‍💻",
-        type: "Professional",
-        title: "Frontend Developer",
-        rating: 4.8,
-        reviews: 38,
-        compatibility: 96,
-        experience: "Advanced",
-        teaches: ["JavaScript", "UI/UX Design"],
-        learns: ["Python", "Communication"],
-        availability: "Evenings",
-        mode: "Online",
-        explanation: "Arjun has professional experience in JavaScript and design. He wants to improve his Python skills, creating a useful two-way exchange."
-    },
-    {
-        id: 3,
-        name: "Sneha Reddy",
-        avatar: "👩‍💻",
-        type: "Student",
-        title: "IT Student",
-        rating: 4.7,
-        reviews: 19,
-        compatibility: 93,
-        experience: "Beginner",
-        teaches: ["Communication", "Excel"],
-        learns: ["Python", "Data Science"],
-        availability: "Weekends",
-        mode: "Online",
-        explanation: "Sneha can help you improve communication and Excel while looking for support with Python and Data Science."
-    },
-    {
-        id: 4,
-        name: "Rahul Mehta",
-        avatar: "👨‍💼",
-        type: "Professional",
-        title: "Data Analyst",
-        rating: 4.9,
-        reviews: 42,
-        compatibility: 91,
-        experience: "Advanced",
-        teaches: ["Excel", "Data Science"],
-        learns: ["JavaScript", "UI/UX Design"],
-        availability: "Weekdays",
-        mode: "Online",
-        explanation: "Rahul has data analysis experience and can help you with Excel. He is interested in learning JavaScript and design."
-    },
-    {
-        id: 5,
-        name: "Ananya Das",
-        avatar: "👩‍🎓",
-        type: "Student",
-        title: "Engineering Student",
-        rating: 4.6,
-        reviews: 12,
-        compatibility: 87,
-        experience: "Intermediate",
-        teaches: ["UI/UX Design"],
-        learns: ["Python", "Excel"],
-        availability: "Evenings",
-        mode: "Online",
-        explanation: "Ananya has UI/UX design skills and is interested in learning Python. This could be a useful exchange."
-    },
-    {
-        id: 6,
-        name: "Vikram Singh",
-        avatar: "👨‍💻",
-        type: "Professional",
-        title: "Software Engineer",
-        rating: 4.8,
-        reviews: 31,
-        compatibility: 84,
-        experience: "Advanced",
-        teaches: ["Python", "JavaScript"],
-        learns: ["Communication", "Excel"],
-        availability: "Weekends",
-        mode: "Online",
-        explanation: "Vikram can support programming lessons and would like to improve communication and Excel."
-    }
-];
+const matches = {{ matches_data | tojson }};
 
 let currentTab = "all";
 
@@ -882,8 +770,6 @@ let accepted = [
     }
 ];
 
-// SHOW NOTIFICATION
-
 function notify(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
@@ -893,8 +779,6 @@ function notify(message) {
         toast.style.display = "none";
     }, 2800);
 }
-
-// SWITCH MATCH TABS
 
 function switchTab(tab, button) {
     currentTab = tab;
@@ -906,8 +790,6 @@ function switchTab(tab, button) {
     button.classList.add("active");
     renderMatches();
 }
-
-// RENDER MATCH CARDS
 
 function renderMatches() {
 
@@ -962,8 +844,11 @@ function renderMatches() {
     if (filtered.length === 0) {
         container.innerHTML = `
             <div class="empty" style="grid-column:1/-1;">
-                <h3>No matching partners found.</h3>
-                <p style="margin-top:8px;">Try changing your search or filters.</p>
+                <h3>No AI recommendations available yet.</h3>
+                <p style="margin-top:8px;">
+                    Add your teaching and learning skills to your profile
+                    to find suitable learning partners.
+                </p>
             </div>
         `;
         return;
@@ -995,6 +880,10 @@ function renderMatches() {
             `;
         }
 
+        const ratingText = person.reviews > 0
+            ? `★ ${person.rating} (${person.reviews} reviews)`
+            : "No reviews yet";
+
         return `
             <article class="match-card">
 
@@ -1014,20 +903,18 @@ function renderMatches() {
 
                 </div>
 
-                <div class="rating">
-                    ★ ${person.rating} (${person.reviews} reviews)
-                </div>
+                <div class="rating">${ratingText}</div>
 
                 <div class="exchange-box">
 
                     <div>
                         <strong>🎓 Can Teach You</strong>
-                        ${person.teaches.join(", ")}
+                        ${person.teaches.length ? person.teaches.join(", ") : "Not specified"}
                     </div>
 
                     <div>
                         <strong>📚 Wants to Learn</strong>
-                        ${person.learns.join(", ")}
+                        ${person.learns.length ? person.learns.join(", ") : "Not specified"}
                     </div>
 
                 </div>
@@ -1047,9 +934,8 @@ function renderMatches() {
                 </div>
 
                 <div class="details">
-                    <span>⭐ ${person.experience}</span>
-                    <span>🕒 ${person.availability}</span>
-                    <span>💻 ${person.mode}</span>
+                    <span>🕒 ${person.availability || "Not specified"}</span>
+                    <span>💻 ${person.mode || "Not specified"}</span>
                 </div>
 
                 <div class="ai-explanation">
@@ -1072,8 +958,6 @@ function renderMatches() {
     }).join("");
 }
 
-// SEND EXCHANGE REQUEST
-
 function sendRequest(id) {
 
     const person = matches.find(item => item.id === id);
@@ -1088,16 +972,14 @@ function sendRequest(id) {
     outgoing.push({
         id: Date.now(),
         name: person.name,
-        skill: person.teaches[0],
-        wants: person.learns[0],
+        skill: person.teaches[0] || "Skill exchange",
+        wants: person.learns[0] || "Skill exchange",
         status: "Pending"
     });
 
     renderAll();
     notify("Exchange request sent successfully! (Demo only)");
 }
-
-// VIEW PROFILE DETAILS
 
 function showProfile(id) {
 
@@ -1108,7 +990,6 @@ function showProfile(id) {
     alert(
         "Name: " + person.name +
         "\nAccount: " + person.type +
-        "\nRating: " + person.rating +
         "\nCompatibility: " + person.compatibility + "%" +
         "\nCan teach: " + person.teaches.join(", ") +
         "\nWants to learn: " + person.learns.join(", ") +
@@ -1116,8 +997,6 @@ function showProfile(id) {
         "\n\n" + person.explanation
     );
 }
-
-// RENDER REQUEST LISTS
 
 function renderRequests() {
 
@@ -1194,8 +1073,6 @@ function renderRequests() {
 
 }
 
-// ACCEPT REQUEST
-
 function acceptRequest(id) {
 
     const request = incoming.find(item => item.id === id);
@@ -1212,8 +1089,6 @@ function acceptRequest(id) {
     notify("Request accepted! (Demo only)");
 }
 
-// REJECT REQUEST
-
 function rejectRequest(id) {
 
     const request = incoming.find(item => item.id === id);
@@ -1225,8 +1100,6 @@ function rejectRequest(id) {
     renderAll();
     notify("Request rejected. (Demo only)");
 }
-
-// UPDATE COUNTERS
 
 function updateStats() {
 
@@ -1241,17 +1114,24 @@ function updateStats() {
             incoming.filter(r => r.status === "Pending").length +
             outgoing.filter(r => r.status === "Pending").length
         ).toString().padStart(2, "0");
-}
 
-// REFRESH ALL SECTIONS
+    const average = matches.length
+        ? Math.round(
+            matches.reduce(
+                (sum, person) => sum + person.compatibility, 0
+            ) / matches.length
+        )
+        : 0;
+
+    document.getElementById("averageCompatibility").textContent =
+        average + "%";
+}
 
 function renderAll() {
     renderMatches();
     renderRequests();
     updateStats();
 }
-
-// INITIAL DISPLAY
 
 renderAll();
 
